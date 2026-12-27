@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 sealed interface ListChoice {
     data object Inbox : ListChoice
     data class Listing(val key: ListingKey) : ListChoice
+    /** Who waits for an answer in Gatekeeper, of an account or (null) of every one of the Space. */
+    data class Gatekeeper(val accountId: String?) : ListChoice
     /** Scheduled, of an account or of every one of the Space (null): messages, not threads. */
     data class Scheduled(val accountId: String?) : ListChoice
 }
@@ -22,6 +24,7 @@ sealed interface ListChoice {
 fun AppState.threads(choice: ListChoice): List<ThreadRow> = when (choice) {
     ListChoice.Inbox -> inboxFilter.apply(inboxListing?.threads.orEmpty())
     is ListChoice.Listing -> listings[choice.key]?.threads.orEmpty()
+    is ListChoice.Gatekeeper -> waiting(choice.accountId)
     is ListChoice.Scheduled -> emptyList()
 }
 
@@ -30,7 +33,7 @@ fun AppState.threadKeys(choice: ListChoice): List<ThreadKey> {
     val listing = when (choice) {
         ListChoice.Inbox -> inboxKey
         is ListChoice.Listing -> choice.key
-        is ListChoice.Scheduled -> null
+        is ListChoice.Gatekeeper, is ListChoice.Scheduled -> null
     }
     return threads(choice).map { ThreadKey(it.accountId ?: listing?.accountId.orEmpty(), it.id) }
 }
@@ -39,7 +42,7 @@ fun AppState.threadKeys(choice: ListChoice): List<ThreadKey> {
 fun AppState.isLoading(choice: ListChoice): Boolean = when (choice) {
     ListChoice.Inbox -> inboxListing?.threads.isNullOrEmpty() && inboxListing?.isListed != true
     is ListChoice.Listing -> listings[choice.key]?.threads.isNullOrEmpty() && listings[choice.key]?.isListed != true
-    is ListChoice.Scheduled -> false
+    is ListChoice.Gatekeeper, is ListChoice.Scheduled -> false
 }
 
 /**
@@ -50,17 +53,18 @@ fun AppState.isInboxZero(choice: ListChoice): Boolean = when (choice) {
     ListChoice.Inbox -> inboxListing?.threads.isNullOrEmpty() && inboxListing?.isListed == true
     is ListChoice.Listing -> choice.key == ListingKey.allInboxes &&
         listings[choice.key]?.threads.isNullOrEmpty() && listings[choice.key]?.isListed == true
-    is ListChoice.Scheduled -> false
+    is ListChoice.Gatekeeper, is ListChoice.Scheduled -> false
 }
 
 /**
  * The thread a column beside the list shows once the list has changed from [before] to
  * [after]: the one it showed while it is still listed; when it has left (Done, snoozed,
  * trashed), the next one after it that is still listed, else the one before it, as the Mac
- * moves on; else the list's first (another list, or nothing shown yet).
+ * moves on; else the list's first (another list, or nothing shown yet). A thread opened before
+ * the list had shown any (a notification's, as Gatekeeper gave way to the Inbox) stays.
  */
 fun nextSelection(before: List<ThreadKey>, after: List<ThreadKey>, selected: ThreadKey?): ThreadKey? {
-    if (selected != null && selected in after) return selected
+    if (selected != null && (before.isEmpty() || selected in after)) return selected
     val index = before.indexOf(selected)
     if (selected == null || index < 0) return after.firstOrNull()
     val listed = after.toSet()
