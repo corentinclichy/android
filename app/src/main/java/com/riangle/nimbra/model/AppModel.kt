@@ -187,6 +187,8 @@ data class AppState(
     val waitingMail: List<ThreadRow> = emptyList(),
     /** Whether each account's Gatekeeper is on, once Settings asked. */
     val gatekeeperOn: Map<String, Boolean> = emptyMap(),
+    /** Messages saved to start others from (AppModelTemplates). */
+    val templates: TemplatesState = TemplatesState(),
     /** Each account's mail filters, in order, as last read (AppModelFilters). */
     val filters: Map<String, List<MailFilter>> = emptyMap(),
     /** The filter being made or changed, while its page is up. */
@@ -465,6 +467,9 @@ class AppModel(
     /** Bumped as an answer, an Undo or a switch starts and ends: who waits, read before, is read again. */
     internal var gatekeeperGeneration = 0
 
+    /** How many times the templates were read or changed: an earlier read keeps nothing it brings. Main thread. */
+    internal var templateReads = 0
+
     // Mail filters (AppModelFilters); read and written on the main thread.
 
     /** Reads and changes of the filters, one at a time: a list read is never older than a change. */
@@ -550,6 +555,7 @@ class AppModel(
             restoreSplit(place)
             // How the lists read (conversations, or one row per message) before the first is listed.
             loadPreferences()
+            loadTemplates()
             val signedIn = _state.value.allAccounts.isNotEmpty()
             _state.update { it.copy(phase = if (signedIn) Phase.SignedIn else Phase.Welcome) }
             // Gmail's Send mail as addresses and JMAP identities, for From, while the inbox comes up.

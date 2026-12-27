@@ -29,6 +29,7 @@ import com.riangle.nimbra.design.SheetNavBar
 import com.riangle.nimbra.design.text
 import com.riangle.nimbra.model.PendingBackupImport
 import com.riangle.nimbra.model.addedFiltersSentence
+import com.riangle.nimbra.model.addedTemplatesSentence
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -67,7 +68,7 @@ fun BackupReviewSheet(pending: PendingBackupImport, onDismiss: () -> Unit, onRep
                     .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // What it replaces, as the Mac's dialog says it, and its Spaces when it brings some.
+                // What it replaces, as the Mac's dialog says it, its Spaces when it brings some, and the templates it adds.
                 val summary = if (review.accounts.isEmpty()) {
                     stringResource(R.string.backup_review_summary, pending.name)
                 } else {
@@ -75,7 +76,8 @@ fun BackupReviewSheet(pending: PendingBackupImport, onDismiss: () -> Unit, onRep
                 }
                 val spaces = if (review.spaces > 0u) pluralStringResource(R.plurals.backup_replace_spaces, review.spaces.toInt(), review.spaces.toInt()) else null
                 val filters = addedFiltersSentence(review).map { it.text() }
-                GroupFootnote((listOfNotNull(summary, spaces) + filters).joinToString(" "))
+                val templates = addedTemplatesSentence(review).map { it.text() }
+                GroupFootnote((listOfNotNull(summary, spaces) + filters + templates).joinToString(" "))
                 Addresses(stringResource(R.string.backup_accounts_here_header), review.accounts, NimbraIcon.User)
                 if (review.added.isNotEmpty()) {
                     Addresses(stringResource(R.string.backup_added_header), review.added, NimbraIcon.Plus)
