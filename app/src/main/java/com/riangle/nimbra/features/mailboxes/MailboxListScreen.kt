@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -48,12 +46,17 @@ import com.riangle.nimbra.design.gap
 import com.riangle.nimbra.features.gatekeeper.KeepsTopForWaitingLine
 import com.riangle.nimbra.features.gatekeeper.waitingLine
 import com.riangle.nimbra.features.inbox.ChromeRow
+import com.riangle.nimbra.features.inbox.ListEnd
 import com.riangle.nimbra.features.inbox.ThreadSwipes
 import com.riangle.nimbra.features.inbox.threadSections
 import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.selection.SelectionHeaderRow
 import com.riangle.nimbra.features.selection.SelectsThreads
 import com.riangle.nimbra.features.selection.rowSelecting
+import com.riangle.nimbra.features.inbox.SenderGroupScreen
+import com.riangle.nimbra.features.inbox.senderGroupRows
+import com.riangle.nimbra.model.entries
+import com.riangle.nimbra.model.groupsBySender
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.LabelEdit
 import com.riangle.nimbra.model.ListingKey
@@ -117,6 +120,11 @@ fun MailboxListScreen(
     val colors = NimbraTheme.colors
     val listing = state.listings[key]
     val threads = listing?.threads.orEmpty()
+    // An open group takes the list's place.
+    val group = state.openGroup?.takeIf { it.key == key }
+    if (group != null && swipes != null) return SenderGroupScreen(state, group, bottomInset, onOpen, swipes)
+    val entries = state.entries(key, threads)
+    val groupRows = senderGroupRows(state, key, entries, swipes)
     val title = listTitle(state, key)
     val pill = pill(key.mailbox)
     var labelEdit by remember { mutableStateOf<LabelEdit?>(null) }
@@ -181,7 +189,8 @@ fun MailboxListScreen(
                             }
                         }
                         threadSections(
-                            groups = groups(state, key, threads),
+                            groups = groups(state, key, entries.map { it.thread }),
+                            groupRow = groupRows,
                             onOpen = onOpen,
                             labels = { row -> state.labelNames(row, key.accountId).filter { it != ownLabel } },
                             labelColors = state::labelColor,
@@ -202,10 +211,7 @@ fun MailboxListScreen(
                         )
                         if (listing?.nextPage != null) {
                             item(key = "more") {
-                                LaunchedEffect(listing.nextPage) { onLoadMore() }
-                                Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator(color = colors.accent)
-                                }
+                                ListEnd(key, listing, entries.size, state.groupsBySender, list, onLoadMore, Modifier.padding(vertical = 16.dp))
                             }
                         }
                     }

@@ -65,11 +65,14 @@ import com.riangle.nimbra.model.ListingKey
 import com.riangle.nimbra.model.ThreadKey
 import com.riangle.nimbra.model.answerSender
 import com.riangle.nimbra.model.cancelToast
+import com.riangle.nimbra.model.closeSenderGroup
 import com.riangle.nimbra.model.endRelatedSearch
+import com.riangle.nimbra.model.hasLeft
 import com.riangle.nimbra.model.isInboxZero
-import com.riangle.nimbra.model.nextSelection
+import com.riangle.nimbra.model.isOlder
 import com.riangle.nimbra.model.notifiedThreadShown
 import com.riangle.nimbra.model.refreshMailbox
+import com.riangle.nimbra.model.selectionBeside
 import com.riangle.nimbra.model.setInboxMergesAccounts
 import com.riangle.nimbra.model.threadKeys
 import com.riangle.nimbra.model.undoToast
@@ -140,7 +143,10 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
         if (!fullScreen && canDockSidebar) showsSidebar = true
     }
     fun choose(choice: ListChoice) {
-        if (choice != list) selection = null
+        if (choice != list) {
+            selection = null
+            state.openGroup?.let { model.closeSenderGroup(it.key) }
+        }
         list = choice
         floatsSidebar = false
     }
@@ -154,11 +160,16 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
 
     // The first thread is shown at once, and another when the list changes under it: the next
     // one after a thread that left it (Done, snoozed, trashed), as the Mac moves on.
-    val listed = state.threadKeys(list)
-    var before by remember(list) { mutableStateOf(emptyList<ThreadKey>()) }
-    LaunchedEffect(listed) {
+    val listed = state.threadKeys(list, selection)
+    // A group opened or left keeps the thread beside it.
+    var before by remember(list, state.openGroup) { mutableStateOf(emptyList<ThreadKey>()) }
+    // An open group's older one is not in the list: it may be gone without the list changing.
+    var older by remember(selection) { mutableStateOf(false) }
+    SideEffect { if (selection?.let { state.isOlder(it, list) } == true) older = true }
+    val left = older && selection?.let { model.hasLeft(it, list) } == true
+    LaunchedEffect(listed, left) {
         // A new sender's mail is opened by a tap only.
-        selection = if (list is ListChoice.Gatekeeper) selection?.takeIf { it in listed } else nextSelection(before, listed, selection)
+        selection = if (list is ListChoice.Gatekeeper) selection?.takeIf { it in listed } else model.selectionBeside(list, before, selection, older)
         before = listed
     }
     // All inboxes picked again at Inbox zero: no list shows to bring it up to date.
@@ -168,6 +179,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
     // A tapped notification's thread fills the screen, over the Inbox when Gatekeeper was listed.
     LaunchedEffect(state.notifications.notifiedThread) {
         val notified = state.notifications.notifiedThread ?: return@LaunchedEffect
+        state.openGroup?.let { model.closeSenderGroup(it.key) }
         closeGatekeeper()
         selection = notified
         setFullScreen(true)
