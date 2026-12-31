@@ -55,6 +55,7 @@ import com.riangle.nimbra.features.inbox.ChromeRow
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.vouched
+import com.riangle.nimbra.model.SearchFilters
 import com.riangle.nimbra.model.SearchTip
 import com.riangle.nimbra.model.ThreadKey
 import com.riangle.nimbra.model.find
@@ -121,7 +122,7 @@ fun SearchScreen(model: AppModel, state: AppState, everyAccount: Boolean, onOpen
         model.showLocalMatches(query)
         model.findPeople(query)
         delay(350)
-        model.find(query, anywhere)
+        model.find(query, SearchFilters(anywhere = anywhere))
     }
     // Scrolling the list puts the keyboard away.
     LaunchedEffect(list) {
@@ -155,7 +156,7 @@ fun SearchScreen(model: AppModel, state: AppState, everyAccount: Boolean, onOpen
             if (query.isBlank()) {
                 tips { query = it.query }
             } else {
-                results(state, query, onOpen, onMore = { model.findMore(query, anywhere) }) { person ->
+                results(state, query, onOpen, onMore = { model.findMore(query, SearchFilters(anywhere = anywhere)) }) { person ->
                     // A person from People: their mail. Nothing changes for one that cannot be searched for.
                     scope.launch { model.searchQuery(person)?.let { query = it } }
                 }

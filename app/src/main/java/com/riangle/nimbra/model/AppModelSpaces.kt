@@ -189,6 +189,9 @@ internal fun AppModel.landInSpace(on: String? = null) {
             groupAsk = null,
             groupNeedsAccess = null,
             groupMove = null,
+            // Another Space's mail never shows in this one's Search.
+            search = it.search.copy(results = emptyList(), nextPages = emptyMap(), failed = emptySet(), people = emptyList(), account = null, answered = null),
+            searchHub = SearchHub(),
             spaceLandings = it.spaceLandings + 1,
         )
     }
