@@ -220,15 +220,15 @@ data class AppState(
     val heldSends: List<HeldSend> = emptyList(),
     /** The colors picked in Settings › Appearance › Colors, on the side [appearance] picks. */
     val themeColors: ThemeColors = ThemeColors.Nimbra,
-    /** What a swipe on a thread's row does (Settings › Swipe Actions), kept on this phone. */
+    /** What a swipe on a thread's row does (Settings › Lists and swipes), kept on this phone. */
     val swipes: Swipes = Swipes.standard,
-    /** Settings › Appearance › Inbox type: Starred first puts the starred threads above the rest. */
+    /** Settings › Lists and swipes › Starred first: Starred first puts the starred threads above the rest. */
     val inboxType: InboxType = InboxType.Standard,
     /** Settings › Appearance › Inbox Zero: the sun and the moon, or Classic's headline. */
     val zeroLook: ZeroLook = ZeroLook.SunAndMoon,
     /** Settings › Appearance › Spaces button: the side of the bar its round button is on. */
     val spaceButtonSide: SpaceButtonSide = SpaceButtonSide.Right,
-    /** Settings › Appearance › Account colors: rows of a list of several accounts wear their account's colour. */
+    /** Settings › Lists and swipes › Account colors: rows of a list of several accounts wear their account's colour. */
     val accountColors: Boolean = false,
     /** 08 · Settings is up (the account menu or Mailboxes opened it), and where it opened. */
     val showsSettings: Boolean = false,
@@ -245,7 +245,7 @@ data class AppState(
     val accountKeys: Map<String, AccountKeys> = emptyMap(),
     /** Accounts whose keys the phone would not hand over, and why. */
     val keysRefused: Map<String, Words> = emptyMap(),
-    /** Other people's OpenPGP keys (Settings › Keys); null until read. */
+    /** Other people's OpenPGP keys (Settings › Privacy & Security › Keys); null until read. */
     val keyBook: List<KnownOpenPgpKey>? = null,
     /**
      * Accounts whose inbox is coming down for the first time: nothing kept on the device, and

@@ -41,14 +41,14 @@ class DeviceSettings(
         get() = ThemeColors.of(string(THEME_COLORS))
         set(value) = put(preferences, THEME_COLORS, value.key)
 
-    /** Settings › Swipe Actions, each place under its own key ([Swipes.read]). */
+    /** Settings › Lists and swipes, each place under its own key ([Swipes.read]). */
     var swipes: Swipes
         get() = Swipes.read(::string)
         set(value) {
             for ((key, choice) in value.kept) put(preferences, key, choice)
         }
 
-    /** Settings › Appearance › Inbox type. */
+    /** Settings › Lists and swipes › Starred first. */
     var inboxType: InboxType
         get() = InboxType.of(string(INBOX_TYPE))
         set(value) = put(preferences, INBOX_TYPE, value.key)
@@ -59,7 +59,7 @@ class DeviceSettings(
         set(value) = put(preferences, ZERO_LOOK, value.key)
 
     /**
-     * Settings › Appearance › Account colors: a bar in its account's colour at the left of
+     * Settings › Lists and swipes › Account colors: a bar in its account's colour at the left of
      * each row of a list of several accounts. Off until turned on, so the calm list stays the
      * default.
      */

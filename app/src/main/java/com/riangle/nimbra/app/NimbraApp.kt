@@ -89,7 +89,7 @@ import kotlinx.coroutines.launch
 fun NimbraApp(model: AppModel) {
     val state by model.state.collectAsStateWithLifecycle()
     val window = rememberWindowShape()
-    // Settings › Appearance › Account colors: each account's colour for its rows in lists of
+    // Settings › Lists and swipes › Account colors: each account's colour for its rows in lists of
     // several accounts; none while it is off.
     val stripes = remember(state.accountColors, state.accounts) {
         if (!state.accountColors) {
