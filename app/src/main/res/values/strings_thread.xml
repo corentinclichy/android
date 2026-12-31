@@ -169,4 +169,6 @@
         <item quantity="one">Show %d more attachment</item>
         <item quantity="other">Show %d more attachments</item>
     </plurals>
+    <string name="reply_all_count">Reply all (%d)</string>
+    <string name="reply_options">Reply, options</string>
 </resources>

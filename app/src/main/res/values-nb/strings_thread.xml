@@ -143,4 +143,6 @@
         <item quantity="one">Vis %d vedlegg til</item>
         <item quantity="other">Vis %d vedlegg til</item>
     </plurals>
+    <string name="reply_all_count">Svar alle (%d)</string>
+    <string name="reply_options">Svar, alternativer</string>
 </resources>

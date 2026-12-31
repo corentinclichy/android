@@ -153,4 +153,6 @@
         <item quantity="few">Arată încă %d atașamente</item>
         <item quantity="other">Arată încă %d de atașamente</item>
     </plurals>
+    <string name="reply_all_count">Răspunde tuturor (%d)</string>
+    <string name="reply_options">Răspunde, opțiuni</string>
 </resources>

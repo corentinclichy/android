@@ -69,7 +69,8 @@ import com.riangle.nimbra.features.spaces.SpaceSwitcherHost
 import com.riangle.nimbra.features.templates.TemplatesScreen
 import com.riangle.nimbra.features.thread.LocalThreadLayout
 import com.riangle.nimbra.features.thread.ThreadLayout
-import com.riangle.nimbra.features.thread.ThreadScreen
+import com.riangle.nimbra.features.thread.ReadingSource
+import com.riangle.nimbra.features.thread.ThreadReader
 import com.riangle.nimbra.model.AddAccountStart
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
@@ -290,7 +291,7 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
         AnimatedVisibility(searching, enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize().background(colors.bgList)) {
                 SearchScreen(model, state, everyAccount = if (tab == AppTab.Inbox) state.isInboxMerged else state.showsEveryAccount, onOpen = { searchThread = it }, onBack = { searching = false })
-                searchThread?.let { found -> ThreadScreen(model, state, found) { searchThread = null } }
+                searchThread?.let { found -> ThreadReader(model, state, found, ReadingSource.Search, select = { searchThread = it }) { searchThread = null } }
             }
         }
     }
@@ -410,8 +411,9 @@ private fun Detail(
     val shown = if (tab == AppTab.Mailboxes) mailbox ?: state.inboxKey else state.inboxKey
     LaunchedEffect(shown) { model.listShown(shown) }
     when {
-        tab == AppTab.Mailboxes && pushed != null -> key(pushed) {
-            ThreadScreen(model, state, pushed) { onPush(null) }
+        tab == AppTab.Mailboxes && pushed != null -> {
+            val list = mailbox?.let(ListChoice::Listing) ?: ListChoice.Inbox
+            ThreadReader(model, state, pushed, ReadingSource.InList(list), select = onPush) { onPush(null) }
         }
         tab == AppTab.Mailboxes && templates -> TemplatesScreen(model, state, bottomInset = 24.dp, onBack = onTemplatesClosed)
         tab == AppTab.Mailboxes && scheduled != null -> key(scheduled) {
@@ -454,13 +456,17 @@ private fun Detail(
             swipes = swipes,
             onGatekeeper = onGatekeeper,
         )
-        selection != null -> key(selection) {
-            ThreadScreen(
+        selection != null -> {
+            ThreadReader(
                 model = model,
                 state = state,
                 key = selection,
+                // One waiting in Gatekeeper is answered, not gone past.
+                source = if (onAnswer == null) ReadingSource.InList(ListChoice.Inbox) else null,
+                select = onSelect,
                 leading = sidebarButton,
-                // Done, trashed or snoozed: the thread has left the inbox, and its side empties.
+                // Done, trashed or snoozed: the thread has left the inbox, and its side empties
+                // (or shows the next one, as Settings say).
                 onGone = { onSelect(null) },
                 onAnswer = onAnswer,
                 onBack = { onSelect(null) },

@@ -143,4 +143,6 @@
         <item quantity="one">Nog %d bijlage tonen</item>
         <item quantity="other">Nog %d bijlagen tonen</item>
     </plurals>
+    <string name="reply_all_count">Beantwoord allen (%d)</string>
+    <string name="reply_options">Beantwoord, opties</string>
 </resources>

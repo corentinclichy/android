@@ -152,4 +152,6 @@
         <item quantity="one">Afficher %d autre pièce jointe</item>
         <item quantity="other">Afficher %d autres pièces jointes</item>
     </plurals>
+    <string name="reply_all_count">Répondre à tous (%d)</string>
+    <string name="reply_options">Répondre, options</string>
 </resources>

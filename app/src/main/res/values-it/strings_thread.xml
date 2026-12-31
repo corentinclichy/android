@@ -152,4 +152,6 @@
         <item quantity="one">Mostra %d altro allegato</item>
         <item quantity="other">Mostra altri %d allegati</item>
     </plurals>
+    <string name="reply_all_count">Rispondi a tutti (%d)</string>
+    <string name="reply_options">Rispondi, opzioni</string>
 </resources>

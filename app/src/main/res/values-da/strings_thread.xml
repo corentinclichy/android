@@ -143,4 +143,6 @@
         <item quantity="one">Vis %d vedhæftet fil mere</item>
         <item quantity="other">Vis %d vedhæftede filer mere</item>
     </plurals>
+    <string name="reply_all_count">Svar alle (%d)</string>
+    <string name="reply_options">Svar, valgmuligheder</string>
 </resources>

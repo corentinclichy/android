@@ -54,7 +54,8 @@ import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.labels.LabelEditing
 import com.riangle.nimbra.features.search.SearchScreen
 import com.riangle.nimbra.features.selection.SelectionActionBarHeight
-import com.riangle.nimbra.features.thread.ThreadScreen
+import com.riangle.nimbra.features.thread.ReadingSource
+import com.riangle.nimbra.features.thread.ThreadReader
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.LabelEdit
@@ -307,7 +308,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
             Box(Modifier.fillMaxSize().background(colors.bgList)) {
                 SearchScreen(model, state, everyAccount = state.showsEveryAccount, onOpen = { searchThread = it }, onBack = { searching = false })
                 searchThread?.let { found ->
-                    ThreadScreen(model, state, found) { searchThread = null }
+                    ThreadReader(model, state, found, ReadingSource.Search, select = { searchThread = it }) { searchThread = null }
                 }
             }
         }

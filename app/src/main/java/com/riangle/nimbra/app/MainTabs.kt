@@ -66,6 +66,8 @@ import com.riangle.nimbra.features.spaces.SpacesBar
 import com.riangle.nimbra.features.spaces.foldsSpaces
 import com.riangle.nimbra.features.spaces.rememberSpacesBarState
 import com.riangle.nimbra.features.templates.TemplatesScreen
+import com.riangle.nimbra.features.thread.ReadingSource
+import com.riangle.nimbra.features.thread.ThreadReader
 import com.riangle.nimbra.features.thread.ThreadScreen
 import com.riangle.nimbra.model.closeSenderGroup
 import com.riangle.nimbra.model.AddAccountStart
@@ -252,7 +254,8 @@ fun MainTabs(model: AppModel, state: AppState) {
                 }
                 composable<InboxThreadRoute> { back ->
                     val route = back.toRoute<InboxThreadRoute>()
-                    ThreadScreen(model, state, ThreadKey(route.accountId, route.threadId)) { nav.popBackStack() }
+                    val source = remember { if (nav.previousBackStackEntry?.destination?.isSearch() == true) ReadingSource.Search else ReadingSource.InList(ListChoice.Inbox) }
+                    ThreadReader(model, state, ThreadKey(route.accountId, route.threadId), source) { nav.popBackStack() }
                 }
                 composable<InboxSearchRoute> {
                     SearchScreen(model, state, everyAccount = state.isInboxMerged, onOpen = { nav.navigate(InboxThreadRoute(it.accountId, it.threadId)) }, onBack = { nav.popBackStack() })
@@ -350,7 +353,8 @@ fun MainTabs(model: AppModel, state: AppState) {
                 }
                 composable<MailboxThreadRoute> { back ->
                     val route = back.toRoute<MailboxThreadRoute>()
-                    ThreadScreen(model, state, ThreadKey(route.accountId, route.threadId)) { nav.popBackStack() }
+                    val source = remember { nav.mailboxSource() }
+                    ThreadReader(model, state, ThreadKey(route.accountId, route.threadId), source) { nav.popBackStack() }
                 }
                 composable<MailboxesSearchRoute> {
                     SearchScreen(model, state, everyAccount = state.showsEveryAccount, onOpen = { nav.navigate(MailboxThreadRoute(it.accountId, it.threadId)) }, onBack = { nav.popBackStack() })
@@ -456,6 +460,15 @@ private val ToastGap = 21.dp
 /** A thread, whose action bar takes the tab bar's place. */
 private fun NavDestination.isThread(): Boolean = hasRoute(InboxThreadRoute::class) || hasRoute(MailboxThreadRoute::class) ||
         hasRoute(GatekeeperThreadRoute::class) || hasRoute(MailboxesGatekeeperThreadRoute::class)
+
+/** The list a thread of Mailboxes was opened from, on the page under it: Search's results or a mailbox. */
+private fun NavHostController.mailboxSource(): ReadingSource? {
+    val under = previousBackStackEntry ?: return null
+    if (under.destination.isSearch()) return ReadingSource.Search
+    if (!under.destination.hasRoute(MailboxRoute::class)) return null
+    val route = under.toRoute<MailboxRoute>()
+    return mailboxOf(route.mailbox)?.let { ReadingSource.InList(ListChoice.Listing(ListingKey(route.accountId, it))) }
+}
 
 /** Search, in either tab. */
 private fun NavDestination.isSearch(): Boolean = hasRoute(InboxSearchRoute::class) || hasRoute(MailboxesSearchRoute::class)
