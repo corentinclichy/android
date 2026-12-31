@@ -156,4 +156,6 @@
         <item quantity="one">Biseda e parë (%d) u shënua si e lexuar</item>
         <item quantity="other">%d bisedat e para u shënuan si të lexuara</item>
     </plurals>
+    <string name="toast_stop">Ndalo</string>
+    <string name="toast_undo_all">Zhbëj</string>
 </resources>

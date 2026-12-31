@@ -230,4 +230,6 @@
         <item quantity="one">Oznaczono pierwszy %d wątek jako przeczytany</item>
         <item quantity="other">Oznaczono pierwsze %d wątku jako przeczytane</item>
     </plurals>
+    <string name="toast_stop">Zatrzymaj</string>
+    <string name="toast_undo_all">Cofnij</string>
 </resources>

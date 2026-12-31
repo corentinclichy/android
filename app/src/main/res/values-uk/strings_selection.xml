@@ -230,4 +230,6 @@
         <item quantity="one">Першу %d розмову позначено прочитаною</item>
         <item quantity="other">Перші %d розмови позначено прочитаними</item>
     </plurals>
+    <string name="toast_stop">Зупинити</string>
+    <string name="toast_undo_all">Скасувати все</string>
 </resources>

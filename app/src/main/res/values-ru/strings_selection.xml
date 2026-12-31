@@ -230,4 +230,6 @@
         <item quantity="one">Первая %d цепочка отмечена как прочитанная</item>
         <item quantity="other">Первые %d цепочки отмечены как прочитанные</item>
     </plurals>
+    <string name="toast_stop">Остановить</string>
+    <string name="toast_undo_all">Отменить всё</string>
 </resources>

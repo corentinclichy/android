@@ -230,4 +230,6 @@
         <item quantity="one">První %d konverzace označena jako přečtená</item>
         <item quantity="other">Prvních %d konverzací označeno jako přečtené</item>
     </plurals>
+    <string name="toast_stop">Zastavit</string>
+    <string name="toast_undo_all">Zpět</string>
 </resources>

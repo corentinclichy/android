@@ -156,4 +156,6 @@
         <item quantity="one">Ensimmäinen %d keskustelu merkitty luetuksi</item>
         <item quantity="other">Ensimmäiset %d keskustelua merkitty luetuiksi</item>
     </plurals>
+    <string name="toast_stop">Pysäytä</string>
+    <string name="toast_undo_all">Kumoa</string>
 </resources>

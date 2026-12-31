@@ -65,7 +65,7 @@ internal fun SenderGroupRow(
     val more = state.hasOlderMail(ref)
     val person = groupPerson(ref.sender, threads)
     val unread = threads.any { it.unread }
-    val unreadText = stringResource(R.string.unread)
+    val unreadText = stringResource(R.string.filter_unread)
     val opens = stringResource(R.string.group_opens_list)
     val count = "${threads.size}" + if (more) "+" else ""
     val spoken = if (more) stringResource(R.string.group_or_more, threads.size) else count

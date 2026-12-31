@@ -22,7 +22,7 @@ data class Toast(
     /** The time its action has (Undo send's window, in ms since 1970): the toast shows it running out. */
     val countdown: LongRange? = null,
     /**
-     * Cancel, before Undo, while an action on many conversations runs: the id of what the model
+     * Stop, before Undo, while an action on many conversations runs: the id of what the model
      * keeps for it (`show`). It stops what has not been sent yet; the toast stays up.
      */
     val cancel: Long? = null,
@@ -176,7 +176,7 @@ data class Toast(
 
         /**
          * How [action] went: [made] made (an Undo: [undoing], all of it when [whole]), [stopped]
-         * stopped by Cancel before they went out, [failed] refused, the first for [reason].
+         * stopped by Stop before they went out, [failed] refused, the first for [reason].
          * [onlyFirst]: Mark all as read stopped before the end of a long list.
          */
         data class BulkDone(

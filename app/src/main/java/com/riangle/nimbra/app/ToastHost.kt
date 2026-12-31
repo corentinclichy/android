@@ -117,10 +117,12 @@ fun ToastHost(toast: Toast, onUndo: () -> Unit, modifier: Modifier = Modifier, o
         text,
         modifier,
         iconTint = if (icon == NimbraIcon.WifiOff) NimbraTheme.colors.accentAmber else NimbraTheme.colors.textSecondary,
-        action = if (toast.hasUndo) stringResource(R.string.undo) else null,
+        // While an action on many conversations runs, Undo stands beside Stop and has words of
+        // its own: several languages say "Cancel" and "Undo" with one word.
+        action = if (toast.hasUndo) stringResource(if (toast.progress != null) R.string.toast_undo_all else R.string.undo) else null,
         onAction = onUndo,
         countdown = toast.countdown,
-        cancel = if (toast.cancel != null) stringResource(R.string.cancel) else null,
+        cancel = if (toast.cancel != null) stringResource(R.string.toast_stop) else null,
         onCancel = onCancel,
         progress = toast.progress,
         isWorking = (toast.what as? Toast.What.FilterSaved)?.applying == true,
