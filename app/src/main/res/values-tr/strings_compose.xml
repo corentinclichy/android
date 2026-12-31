@@ -127,4 +127,5 @@
     <string name="held_send_title">Zamanlanmış bir ileti gönderilmedi</string>
     <string name="held_send_body">Nedenini görmek için Nimbra’yı açın.</string>
     <string name="held_send_unreadable">Nimbra bu telefonda taslağını okuyamıyor.</string>
+    <string name="typed_is_not_an_email_address">“%s” bir e-posta adresi değil.</string>
 </resources>

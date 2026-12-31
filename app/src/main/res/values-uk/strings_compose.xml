@@ -143,4 +143,5 @@
     <string name="held_send_title">Запланований лист не надіслано</string>
     <string name="held_send_body">Відкрийте Nimbra, щоб дізнатися чому.</string>
     <string name="held_send_unreadable">Nimbra не може прочитати його чернетку на цьому телефоні.</string>
+    <string name="typed_is_not_an_email_address">«%s» не є адресою електронної пошти.</string>
 </resources>

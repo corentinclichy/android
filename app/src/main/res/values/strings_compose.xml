@@ -152,4 +152,5 @@
     <string name="held_send_title">A scheduled message was not sent</string>
     <string name="held_send_body">Open Nimbra to see why.</string>
     <string name="held_send_unreadable">Nimbra can’t read its draft on this phone.</string>
+    <string name="typed_is_not_an_email_address">“%s” is not an email address.</string>
 </resources>
