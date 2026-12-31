@@ -1,13 +1,13 @@
 package com.riangle.nimbra.features.spaces
 
 import androidx.activity.compose.PredictiveBackHandler
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -114,26 +114,27 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The phone's bottom bar with Spaces (iOS: SpacesBar): the tabs and Compose in one capsule, and
- * the Space shown as a round button beside it. Opening the button folds the tabs into a circle
- * with the open tab's icon and spreads the Spaces into a row, "+" at its end. A tap opens it; a
+ * The phone's bottom bar (iOS: PhoneTabBarView): the open folder's button, Search and Compose in
+ * one capsule, and the Space shown as a round button beside it. Opening the button folds the
+ * capsule into a circle with the folder's icon and spreads the Spaces into a row, "+" after them. A tap opens it; a
  * press that slides picks a Space in one movement; holding still in the row opens a Space's
  * menu. It has the sheet and the confirm those open too.
  *
  * The round button chooses the account as well ([AccountsMenu]): the Space shown, tapped again in
  * the open row, opens its accounts, and so do holding the button and sliding up from it, where the
  * same finger picks. It wears the picture of the one account shown. Without Spaces, with several
- * accounts, it is a house that opens them at a tap. Its side is a setting ([SpaceButtonSide]).
+ * accounts, it is a house that opens them at a tap; with one account it is not there. Its side is
+ * a setting ([SpaceButtonSide]).
  */
 @Composable
 fun SpacesBar(
     model: AppModel,
     state: AppState,
     bar: SpacesBarState,
-    tabs: List<TabBarItem>,
-    selectedTab: Int,
-    onSelectTab: (Int) -> Unit,
-    compose: TabBarItem,
+    /** The folder open, which the bar's wide button names and opens the others from. */
+    folder: TabBarItem,
+    onFolder: () -> Unit,
+    onSearch: () -> Unit,
     onCompose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -145,6 +146,7 @@ fun SpacesBar(
     val accounts = remember { AccountsMenuState() }
     val stops = state.accountStops
     val hasAccounts = stops.size > 1
+    val hasButton = spaces.isNotEmpty() || hasAccounts
     remember(ids, bar) { bar.reset(shown) }
     // Another Space shown, from here, a swipe on Mailboxes or a notification. One a switch
     // failed to show (its alert is up) gives the button back to the one that still is.
@@ -183,7 +185,7 @@ fun SpacesBar(
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         // The thumb's side is the phone's, whichever way the language reads.
         val leads = (state.spaceButtonSide == SpaceButtonSide.Left) != isRtl
-        val geometry = remember(width, leads) { SpacesBarGeometry(width, leads) }
+        val geometry = remember(width, leads, hasButton) { SpacesBarGeometry(width, leads, hasButton) }
         val detail = if (hasAccounts) shownAccountName(state) else null
         val named = namedWidths(spaces, geometry, geometry.named(spaces.size), shown, detail)
         SideEffect { bar.measured(geometry, named) }
@@ -262,9 +264,10 @@ fun SpacesBar(
                 .onGloballyPositioned { coordinates = it }
                 .pointerInput(bar, isRtl) { spacesGestures(bar, isRtl) { touches } },
             content = {
-                // The one place that puts Compose among the tabs: without it here they are the tabs alone.
-                FoldingTabs(bar, geometry, tabs, selectedTab, onSelectTab, action = compose, onAction = onCompose)
-                if (spaces.isEmpty()) {
+                FoldingFolder(bar, geometry, folder, onFolder, onSearch, onCompose)
+                if (!hasButton) {
+                    Box(Modifier)
+                } else if (spaces.isEmpty()) {
                     HomeButton(state, onPress = press) { AccountsMenu(state, accounts, pickAccount) }
                 } else SpacesPill(
                     state = state,
@@ -300,16 +303,16 @@ fun SpacesBar(
                     SpaceUnreadDot(muted = false, ring = NimbraTheme.colors.bgList, size = 10.dp, stroke = 1.5.dp)
                 }
             },
-        ) { (tabsPill, spacesPill, dot), constraints ->
+        ) { (folderPill, spacesPill, dot), constraints ->
             val progress = bar.progress
-            val tabsAt = geometry.tabs(progress)
+            val folderAt = geometry.capsule(progress)
             val spacesAt = geometry.spaces(progress)
-            val tabsPlaced = tabsPill.measure(Constraints.fixed(px(tabsAt.width), constraints.maxHeight))
+            val folderPlaced = folderPill.measure(Constraints.fixed(px(folderAt.width), constraints.maxHeight))
             val spacesPlaced = spacesPill.measure(Constraints.fixed(px(spacesAt.width), constraints.maxHeight))
             val dotPlaced = dot.measure(Constraints())
             layout(constraints.maxWidth, constraints.maxHeight) {
                 val end = constraints.maxWidth
-                tabsPlaced.placeRelative(if (geometry.leads) end - tabsPlaced.width else 0, 0)
+                folderPlaced.placeRelative(if (geometry.leads) end - folderPlaced.width else 0, 0)
                 spacesPlaced.placeRelative(if (geometry.leads) 0 else end - spacesPlaced.width, 0)
                 // On the button's shoulder, which stays at the bar's side only while it is closed.
                 val buttonEnd = if (geometry.leads) SpacesBarMeasures.height.dp.roundToPx() else end
@@ -350,86 +353,73 @@ internal fun namedWidths(
     }
 }
 
-// The tabs
+// The folder
 
 /**
- * The tabs, folding into the open one's icon. [action] follows them as one more item that is
- * never selected: a button, not a tab. Their names show when all of them fit, else none does.
+ * The open folder's name with Search and Compose, folding into the folder's icon while the
+ * Spaces are open: the circle then brings the capsule back.
  */
 @Composable
-private fun FoldingTabs(
+private fun FoldingFolder(
     bar: SpacesBarState,
     geometry: SpacesBarGeometry,
-    tabs: List<TabBarItem>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    action: TabBarItem?,
-    onAction: () -> Unit,
+    folder: TabBarItem,
+    onFolder: () -> Unit,
+    onSearch: () -> Unit,
+    onCompose: () -> Unit,
 ) {
-    val items = tabs + listOfNotNull(action)
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val showsNames = remember(items, geometry, density) {
-        geometry.showsNames(items.map { measurer.measure(it.title, NimbraTextStyle.Tab.style, maxLines = 1).size.width / density.density })
-    }
-    val showTabs = stringResource(R.string.show_tabs)
+    val open = bar.isOpen
+    val label = stringResource(if (open) R.string.show_tabs else R.string.mailboxes)
+    val name = folder.title
+    val button = Modifier
+        .clickable { if (bar.isOpen) bar.fold() else onFolder() }
+        .clearAndSetSemantics {
+            role = if (open) Role.Button else Role.DropdownList
+            contentDescription = label
+            stateDescription = name
+        }
     Layout(
-        modifier = Modifier.glass(CircleShape).selectableGroup(),
+        modifier = Modifier.glass(CircleShape),
         content = {
-            items.forEachIndexed { index, item ->
-                val isSelected = index == selected
-                val a11y = when {
-                    // The circle is the open tab: it brings the others back.
-                    bar.isOpen && isSelected -> Modifier
-                        .clickable { bar.fold() }
-                        .clearAndSetSemantics {
-                            role = Role.Button
-                            contentDescription = showTabs
-                        }
-                    bar.isOpen -> Modifier.clearAndSetSemantics { }
-                    else -> Modifier
-                        .clickable { if (index < tabs.size) onSelect(index) else onAction() }
-                        .clearAndSetSemantics {
-                            contentDescription = item.title
-                            if (index < tabs.size) {
-                                role = Role.Tab
-                                this.selected = isSelected
-                            } else {
-                                role = Role.Button
-                            }
-                        }
-                }
-                FoldingTab(bar, geometry, item, isSelected, showsNames, Modifier.clip(CircleShape).then(a11y))
-            }
+            FolderButton(bar, geometry, folder, Modifier.clip(CircleShape).then(button))
+            BarAction(NimbraIcon.Search, stringResource(R.string.search), open, onSearch)
+            BarAction(NimbraIcon.Compose, stringResource(R.string.compose), open, onCompose)
         },
     ) { children, constraints ->
-        val places = children.indices.map { geometry.tab(it, it == selected, children.size, bar.progress) }
-        val placed = children.mapIndexed { index, tab -> tab.measure(Constraints.fixed(px(places[index].width), constraints.maxHeight)) }
+        val places = listOf(geometry.folder(bar.progress), geometry.action(0, bar.progress), geometry.action(1, bar.progress))
+        val placed = children.mapIndexed { index, part -> part.measure(Constraints.fixed(px(places[index].width), constraints.maxHeight)) }
         layout(constraints.maxWidth, constraints.maxHeight) {
-            placed.forEachIndexed { index, tab ->
-                tab.placeRelativeWithLayer((places[index].start * density.density).roundToInt(), 0) { alpha = places[index].alpha }
+            placed.forEachIndexed { index, part ->
+                part.placeRelativeWithLayer(px(places[index].start), 0) { alpha = places[index].alpha }
             }
         }
     }
 }
 
-/** A tab: its icon over its name, or alone, on the selected one's tint; folded, its icon alone in the middle. */
+/** Search or Compose; not there for TalkBack or a tap while the Spaces are open. */
 @Composable
-private fun FoldingTab(
-    bar: SpacesBarState,
-    geometry: SpacesBarGeometry,
-    item: TabBarItem,
-    isSelected: Boolean,
-    showsName: Boolean,
-    modifier: Modifier,
-) {
+private fun BarAction(icon: NimbraIcon, label: String, isAway: Boolean, onClick: () -> Unit) {
+    val a11y = if (isAway) {
+        Modifier.clearAndSetSemantics { }
+    } else {
+        Modifier.clickable(onClick = onClick).clearAndSetSemantics {
+            role = Role.Button
+            contentDescription = label
+        }
+    }
+    Box(Modifier.clip(CircleShape).then(a11y), contentAlignment = Alignment.Center) { Icon(icon, size = SpacesBarMeasures.glyph.dp) }
+}
+
+/** The folder open: its icon, its name and the mark that others are a tap away, on the selected tint; folded, its icon alone in the middle. */
+@Composable
+private fun FolderButton(bar: SpacesBarState, geometry: SpacesBarGeometry, folder: TabBarItem, modifier: Modifier) {
     val colors = NimbraTheme.colors
-    val background by animateColorAsState(if (isSelected) colors.surfaceSelected else Color.Transparent, label = "tab")
-    val tint by animateColorAsState(if (isSelected) colors.accent else colors.textPrimary, label = "tint")
+    val background = colors.surfaceSelected
+    val tint = colors.accent
     Layout(
         modifier = modifier.drawBehind {
             val inset = SpacesBarMeasures.inset.dp.toPx()
-            val side = if (bar.progress > 0f) inset * bar.progress.coerceAtMost(1f) else 0f
+            val side = inset * bar.progress.coerceIn(0f, 1f)
             drawRoundRect(
                 background,
                 topLeft = Offset(side, inset),
@@ -440,7 +430,7 @@ private fun FoldingTab(
         },
         content = {
             Icon(
-                item.icon,
+                folder.icon,
                 size = SpacesBarMeasures.glyph.dp,
                 tint = tint,
                 modifier = Modifier.graphicsLayer {
@@ -449,25 +439,26 @@ private fun FoldingTab(
                     scaleY = scale
                 },
             )
-            if (showsName) {
-                Text(
-                    item.title,
-                    style = NimbraTextStyle.Tab.style,
-                    color = tint,
-                    maxLines = 1,
-                    modifier = Modifier.graphicsLayer { alpha = geometry.leaving(bar.progress) },
-                )
+            Row(
+                Modifier.graphicsLayer { alpha = geometry.leaving(bar.progress) },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(folder.title, style = NimbraTextStyle.SubheadMedium.style, color = tint, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Icon(NimbraIcon.Up, size = 16.dp, tint = tint)
             }
         },
-    ) { children, constraints ->
-        val glyph = children[0].measure(Constraints())
-        val words = children.getOrNull(1)?.measure(Constraints())
-        val between = 3.dp.roundToPx()
-        val middle = (constraints.maxHeight - glyph.height) / 2f
-        val top = if (words == null) middle else middle - (between + words.height) / 2f
+    ) { (icon, words), constraints ->
+        val glyph = icon.measure(Constraints())
+        val start = 16.dp.toPx()
+        val gap = SpacesBarMeasures.glyphGap.dp.toPx()
+        // As wide as while closed, so the name is not cut shorter and shorter as it folds.
+        val room = geometry.folder(0f).width.dp.toPx() - start * 2 - glyph.width - gap
+        val name = words.measure(Constraints(maxWidth = room.roundToInt().coerceAtLeast(0)))
         layout(constraints.maxWidth, constraints.maxHeight) {
-            glyph.placeRelative((constraints.maxWidth - glyph.width) / 2, mix(top, middle, bar.progress.coerceIn(0f, 1f)).roundToInt())
-            words?.placeRelative((constraints.maxWidth - words.width) / 2, top.roundToInt() + glyph.height + between)
+            val by = bar.progress.coerceIn(0f, 1f)
+            glyph.placeRelative(mix(start, (constraints.maxWidth - glyph.width) / 2f, by).roundToInt(), (constraints.maxHeight - glyph.height) / 2)
+            name.placeRelative((start + glyph.width + gap).roundToInt(), (constraints.maxHeight - name.height) / 2)
         }
     }
 }
@@ -731,7 +722,8 @@ private fun SpaceNameInBar(name: String, detail: String?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f, fill = false)) {
             words(Modifier)
-            Text(detail, style = NimbraTextStyle.Caption.style, color = colors.textTertiary, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            // Two lines of larger text don't fit the bar; the page's title says the account too.
+            if (LocalDensity.current.fontScale <= 1.3f) Text(detail, style = NimbraTextStyle.Caption.style, color = colors.textTertiary, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
         Icon(NimbraIcon.UpDown, Modifier.padding(start = 4.dp), size = 14.dp, tint = colors.textTertiary)
     }

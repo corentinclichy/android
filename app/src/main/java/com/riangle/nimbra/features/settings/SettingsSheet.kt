@@ -3,6 +3,8 @@ package com.riangle.nimbra.features.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -22,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -29,11 +32,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.riangle.nimbra.R
 import com.riangle.nimbra.app.regular.ComposeSheet
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.SheetNavBar
 import com.riangle.nimbra.features.blocking.BlockedSendersScreen
 import com.riangle.nimbra.features.filters.FilterFormScreen
 import com.riangle.nimbra.features.filters.FiltersScreen
+import com.riangle.nimbra.features.mailboxes.AccountOrderList
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.loadFilters
@@ -42,6 +48,7 @@ import com.riangle.nimbra.model.SettingsOpening
 import com.riangle.nimbra.model.addAccountFromSettings
 import com.riangle.nimbra.model.closeSettings
 import com.riangle.nimbra.model.loadKeyBook
+import com.riangle.nimbra.model.moveAccount
 import com.riangle.nimbra.model.sendNewMessagesFrom
 import com.riangle.nimbra.model.setPreference
 import com.riangle.nimbra.model.setSwipes
@@ -89,6 +96,8 @@ sealed interface SettingsPage {
     @Serializable data object About : SettingsPage
     /** Settings › Spaces. */
     @Serializable data object Spaces : SettingsPage
+    /** Settings › Accounts › Edit: their order. */
+    @Serializable data object AccountOrder : SettingsPage
 
     companion object {
         /**
@@ -126,6 +135,7 @@ sealed interface SettingsPage {
             "gatekeeper" -> listOf(Privacy, Gatekeeper)
             "about" -> listOf(About)
             "spaces" -> listOf(Spaces)
+            "account-order" -> listOf(AccountOrder)
             else -> emptyList()
         }
 
@@ -272,6 +282,17 @@ private fun SettingsNav(model: AppModel, state: AppState, nav: NavHostController
         composable<SettingsPage.Privacy> { PrivacySettingsScreen(model, state, open, back) }
         composable<SettingsPage.Gatekeeper> { GatekeeperSettingsScreen(model, state, back) }
         composable<SettingsPage.About> { AboutScreen(model, back) }
+        composable<SettingsPage.AccountOrder> {
+            Column(Modifier.fillMaxSize()) {
+                SheetNavBar(stringResource(R.string.accounts), SheetLeading.Back, back)
+                AccountOrderList(
+                    state.allAccounts,
+                    onMove = { from, to -> model.moveAccount(from, to) },
+                    onAddAccount = { model.addAccountFromSettings() },
+                    contentPadding = PaddingValues(bottom = 40.dp),
+                )
+            }
+        }
         composable<SettingsPage.Spaces> { SpacesSettingsScreen(model, state, back) }
     }
     // Once the graph is set: the pages a debug launch asked for.

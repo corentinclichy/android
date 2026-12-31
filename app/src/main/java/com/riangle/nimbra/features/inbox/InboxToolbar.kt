@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -44,19 +44,20 @@ import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.InboxFilter
 import com.riangle.nimbra.model.MailDate
 import com.riangle.nimbra.model.barHasAccounts
+import com.riangle.nimbra.model.shownSpace
 
 /**
  * The Inbox's top bar (02 · Inbox), as iOS's InboxToolbar: the account on the left (its
- * menu picks All inboxes or an account; Settings instead where the phone's bar chooses the
- * account, whose name is then under the title), "Inbox" over today's date in the middle (OFFLINE,
+ * menu picks All inboxes or an account), "Inbox" over today's date in the middle (OFFLINE,
  * in amber, while offline), Search and More (All or Unread, Select, Mark all as read) on the
- * right. [onSelect] starts selecting in the list, where it can.
+ * right. [onSelect] starts selecting in the list, where it can. Without [onSearch] it is the
+ * phone's, whose bar has Search and names the folder: the title says whose mail it is.
  */
 @Composable
 fun InboxToolbar(
     state: AppState,
     onShowInbox: (accountId: String?) -> Unit,
-    onSearch: () -> Unit,
+    onSearch: (() -> Unit)?,
     onFilter: (InboxFilter) -> Unit,
     onAddAccount: (() -> Unit)?,
     onSettings: (() -> Unit)?,
@@ -70,27 +71,54 @@ fun InboxToolbar(
         modifier = modifier,
         titleLeads = titleLeads,
         leading = {
-            if (state.barHasAccounts && onSettings != null) {
-                GlassIconButton(NimbraIcon.Settings, stringResource(R.string.settings), onSettings)
+            if (onSearch == null && onSettings != null) {
+                PhoneLeading(state, onAddAccount, onSettings)
             } else {
                 AccountMenu(state, onShowInbox, onAddAccount, onSettings)
             }
         },
         title = {
+            if (onSearch == null) return@ChromeRow OwnerTitle(state)
             val connection = connectionOverline(state)
             if (connection != null) {
                 NavTitle(stringResource(R.string.inbox), subtitle = connection, subtitleColor = colors.accentAmber)
-            } else if (state.barHasAccounts) {
-                NavTitle(stringResource(R.string.inbox), subtitle = shownAccountName(state))
             } else {
                 NavTitle(stringResource(R.string.inbox), subtitle = MailDate.today())
             }
         },
         trailing = {
-            GlassIconButton(NimbraIcon.Search, stringResource(R.string.search), onSearch)
+            if (onSearch != null) GlassIconButton(NimbraIcon.Search, stringResource(R.string.search), onSearch)
             MoreMenu(state.inboxFilter, onFilter, onMarkAllRead, onSelect)
         },
     )
+}
+
+/**
+ * At the start of a phone's list: Settings where the bar's round button chooses the account;
+ * with one account and no Spaces its picture, whose menu has Add account and Settings.
+ */
+@Composable
+fun PhoneLeading(state: AppState, onAddAccount: (() -> Unit)?, onSettings: () -> Unit) {
+    if (state.barHasAccounts) {
+        GlassIconButton(NimbraIcon.Settings, stringResource(R.string.settings), onSettings)
+    } else {
+        AccountMenu(state, onShowInbox = {}, onAddAccount, onSettings)
+    }
+}
+
+/**
+ * A phone's list says whose mail it is, as the bar says which folder: the Space with the account
+ * under it, or the account over today's date without Spaces. A shared mailbox's folder has [shared],
+ * its mailbox, underneath; the connection's state, in amber, takes that line first.
+ */
+@Composable
+fun OwnerTitle(state: AppState, shared: String? = null) {
+    val space = state.shownSpace
+    val account = shownAccountName(state)
+    val connection = connectionOverline(state)
+    val under = connection ?: shared ?: if (space == null) MailDate.today() else account.ifEmpty { null }
+    val tint = if (connection != null) NimbraTheme.colors.accentAmber else NimbraTheme.colors.textTertiary
+    NavTitle(space?.name ?: account, subtitle = under, subtitleColor = tint)
 }
 
 /**
@@ -124,7 +152,7 @@ fun ChromeRow(
 ) {
     if (titleLeads) {
         Row(
-            modifier.fillMaxWidth().height(FloatingChrome.itemSize).padding(horizontal = FloatingChrome.margin),
+            modifier.fillMaxWidth().heightIn(min = FloatingChrome.itemSize).padding(horizontal = FloatingChrome.margin),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(FloatingChrome.itemGap),
         ) {
@@ -135,7 +163,7 @@ fun ChromeRow(
         return
     }
     Box(
-        modifier.fillMaxWidth().height(FloatingChrome.itemSize).padding(horizontal = FloatingChrome.margin),
+        modifier.fillMaxWidth().heightIn(min = FloatingChrome.itemSize).padding(horizontal = FloatingChrome.margin),
         contentAlignment = Alignment.Center,
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FloatingChrome.itemGap)) {

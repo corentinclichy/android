@@ -15,14 +15,14 @@ class SpacesBarGeometryTest {
     private fun near(expected: Float, actual: Float) = assertEquals(expected, actual, 0.01f)
 
     @Test fun theTwoSidesTradePlaces() {
-        assertEquals(BarPlace(0f, 258f), bar.tabs(0f))
+        assertEquals(BarPlace(0f, 258f), bar.capsule(0f))
         assertEquals(BarPlace(266f, 62f), bar.spaces(0f))
-        assertEquals(BarPlace(0f, 62f), bar.tabs(1f))
+        assertEquals(BarPlace(0f, 62f), bar.capsule(1f))
         assertEquals(BarPlace(70f, 258f), bar.spaces(1f))
         // The gap and the bar's end hold all the way, past the ends of the spring too.
         for (progress in listOf(-0.04f, 0f, 0.3f, 0.7f, 1f, 1.04f)) {
             val spaces = bar.spaces(progress)
-            near(bar.tabs(progress).width + 8f, spaces.start)
+            near(bar.capsule(progress).width + 8f, spaces.start)
             near(328f, spaces.start + spaces.width)
         }
     }
@@ -35,11 +35,20 @@ class SpacesBarGeometryTest {
         for (step in 0..20) assertTrue(bar.leaving(step / 20f) == 0f || bar.arriving(step / 20f) < 0.1f)
     }
 
-    @Test fun theOpenTabBecomesTheCircle() {
-        // Closed, the middle one of three equal tabs.
-        near(4f + bar.tabWidth(3), bar.tab(1, isOpen = true, count = 3, progress = 0f).start)
-        assertEquals(BarPlace(0f, 62f, 1f), bar.tab(1, isOpen = true, count = 3, progress = 1f))
-        assertEquals(0f, bar.tab(0, isOpen = false, count = 3, progress = 1f).alpha)
+    @Test fun theNameHasWhatSearchAndComposeLeave() {
+        val bar = SpacesBarGeometry(362f)
+        assertEquals(BarPlace(4f, 180f), bar.folder(0f))
+        assertEquals(BarPlace(184f, 52f, 1f), bar.action(0, 0f))
+        near(288f, bar.action(1, 0f).let { it.start + it.width })
+        assertEquals(BarPlace(0f, 62f), bar.folder(1f))
+        assertEquals(0f, bar.action(1, 1f).alpha)
+    }
+
+    @Test fun withoutARoundButtonTheCapsuleIsTheBar() {
+        val bar = SpacesBarGeometry(328f, hasButton = false)
+        assertEquals(BarPlace(0f, 328f), bar.capsule(0f))
+        near(324f, bar.action(1, 0f).let { it.start + it.width })
+        assertEquals(false, bar.isOnSpaces(300f, 0f))
     }
 
     @Test fun theShownSpaceIsTheWholeButtonWhileClosed() {
@@ -129,9 +138,9 @@ class SpacesBarGeometryTest {
     @Test fun onTheLeftTheTwoSidesSwapAndTheRowReadsTheSame() {
         val left = SpacesBarGeometry(328f, leads = true)
         assertEquals(BarPlace(0f, 62f), left.spaces(0f))
-        assertEquals(BarPlace(70f, 258f), left.tabs(0f))
+        assertEquals(BarPlace(70f, 258f), left.capsule(0f))
         assertEquals(BarPlace(0f, 258f), left.spaces(1f))
-        assertEquals(BarPlace(266f, 62f), left.tabs(1f))
+        assertEquals(BarPlace(266f, 62f), left.capsule(1f))
         assertTrue(left.isOnSpaces(31f, 0f))
         assertTrue(!left.isOnSpaces(100f, 0f))
         val row = row(2)
@@ -154,16 +163,6 @@ class SpacesBarGeometryTest {
         }
         // More of them scroll, with the name.
         assertTrue(phone.named(6) > SpacesBarMeasures.leastNamed)
-    }
-
-    @Test fun tabsShareTheWidthEvenlyAndShowEveryNameOrNone() {
-        // A 360 dp phone, less the margins.
-        val narrow = SpacesBarGeometry(320f)
-        val each = (250f - 8f) / 3
-        near(each, narrow.tabWidth(3))
-        for (i in 0..2) near(4f + each * i, narrow.tab(i, isOpen = i == 0, count = 3, progress = 0f).start)
-        assertTrue(narrow.showsNames(listOf(30f, 72f, 50f)))
-        assertTrue(!narrow.showsNames(listOf(30f, 73f, 50f)))
     }
 
     @Test fun aTouchIsATapUntilItMoves() {

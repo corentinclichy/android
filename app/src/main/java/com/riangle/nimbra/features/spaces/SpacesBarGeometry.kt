@@ -14,9 +14,9 @@ object SpacesBarMeasures {
     val height = TabBarMeasures.height.value
     /** From the screen's sides. */
     val margin = TabBarMeasures.margin.value
-    /** Between the tabs and the Spaces. */
+    /** Between the folder's capsule and the Spaces. */
     const val gap = 8f
-    /** The widest the bar gets (a phone on its side), so its tabs stay together. */
+    /** The widest the bar gets (a phone on its side), so its parts stay together. */
     const val maxWidth = 480f
     /** The highlight's distance from the edges, and an item's from the row's ends. */
     const val inset = 4f
@@ -35,11 +35,11 @@ object SpacesBarMeasures {
     const val aroundName = itemStart + glyph + glyphGap + itemEnd
     /** What the mark that the shown Space opens its accounts takes after its name. */
     const val opens = 18f
-    /** What a tab has beside its name, at the least. */
-    const val aroundTab = 8f
+    /** Search's and Compose's width in the capsule. */
+    const val action = 52f
     /** What "+" takes after the last Space, or at the row's end once they overflow. */
     const val add = 48f
-    /** The open tab's icon, alone in the circle. */
+    /** The open folder's icon, alone in the circle. */
     const val foldedGlyph = 24f
     /** How far the row can be pulled past its ends. */
     const val stretch = 30f
@@ -108,15 +108,18 @@ class SpacesRow(private val named: List<Float>, private val view: Float, private
 }
 
 /**
- * The bar [width] wide, for any progress: 0 the tabs open and the Spaces a button, 1 the other way
- * round. [leads]: the Spaces are at the bar's start instead of its end (Settings › Appearance ›
- * Spaces button). What is inside each keeps its order either way.
+ * The bar [width] wide, for any progress: 0 the folder's capsule open and the Spaces a button, 1 the
+ * other way round. [leads]: the Spaces are at the bar's start instead of its end (Settings › Appearance ›
+ * Spaces button). What is inside each keeps its order either way. Without [hasButton] the capsule is alone.
  */
-class SpacesBarGeometry(val width: Float, val leads: Boolean = false) {
+class SpacesBarGeometry(val width: Float, val leads: Boolean = false, private val hasButton: Boolean = true) {
     private val height = SpacesBarMeasures.height
 
     /** The tabs' width while they are the wide one, and the Spaces' once they are. */
     val wide: Float = width - height - SpacesBarMeasures.gap
+
+    /** The capsule while the Spaces are closed: the whole bar with one account and no Spaces, which has no button. */
+    private val closed: Float = if (hasButton) wide else width
 
     /** The open row's window: what "+" leaves of it. */
     val view: Float = wide - SpacesBarMeasures.add
@@ -138,40 +141,41 @@ class SpacesBarGeometry(val width: Float, val leads: Boolean = false) {
         }
     }
 
-    fun tabs(progress: Float): BarPlace {
-        val across = mix(wide, height, progress).coerceAtLeast(0f)
+    fun capsule(progress: Float): BarPlace {
+        val across = mix(closed, height, progress).coerceAtLeast(0f)
         return BarPlace(if (leads) (width - across).coerceAtLeast(0f) else 0f, across)
     }
 
     fun spaces(progress: Float): BarPlace {
-        val across = (width - tabs(progress).width - SpacesBarMeasures.gap).coerceAtLeast(0f)
+        val across = (width - capsule(progress).width - SpacesBarMeasures.gap).coerceAtLeast(0f)
         return BarPlace(if (leads) 0f else width - across, across)
     }
 
-    /** Whether [x] is on the Spaces and not the tabs. */
-    fun isOnSpaces(x: Float, progress: Float): Boolean = spaces(progress).let { if (leads) x <= it.width else x >= it.start }
+    /** Whether [x] is on the Spaces and not the folder's capsule. */
+    fun isOnSpaces(x: Float, progress: Float): Boolean = hasButton && spaces(progress).let { if (leads) x <= it.width else x >= it.start }
 
     /** The row's window within the Spaces: all of the button, less "+" as it opens. */
     fun window(progress: Float): Float =
         (spaces(progress).width - SpacesBarMeasures.add * progress.coerceIn(0f, 1f)).coerceAtLeast(0f)
 
-    /** The tabs' names and the closed ones: gone by the middle. */
+    /** The folder's name, Search and Compose: gone by the middle. */
     fun leaving(progress: Float): Float = (1 - progress * 1.9f).coerceIn(0f, 1f)
 
     /** The Spaces' names and the ones not shown: from the middle on. */
     fun arriving(progress: Float): Float = (progress * 1.9f - 0.9f).coerceIn(0f, 1f)
 
-    /** The width each of [count] tabs has: the same for all. */
-    fun tabWidth(count: Int): Float = (wide - SpacesBarMeasures.inset * 2) / count
-
-    /** Whether every tab has room for its name, of [names] wide; if one has not, all are icons alone. */
-    fun showsNames(names: List<Float>): Boolean = names.all { it + SpacesBarMeasures.aroundTab <= tabWidth(names.size) }
-
-    /** One of [count] tabs within the tabs: the open one becomes the whole circle. */
-    fun tab(index: Int, isOpen: Boolean, count: Int, progress: Float): BarPlace {
-        val start = SpacesBarMeasures.inset + tabWidth(count) * index
+    /** The open folder's button within the capsule: what Search and Compose leave, then the whole circle. */
+    fun folder(progress: Float): BarPlace {
         val by = progress.coerceIn(0f, 1f)
-        return BarPlace(mix(start, 0f, by), mix(tabWidth(count), height, by), if (isOpen) 1f else leaving(progress))
+        val across = (closed - SpacesBarMeasures.inset * 2 - SpacesBarMeasures.action * 2).coerceAtLeast(SpacesBarMeasures.action)
+        return BarPlace(mix(SpacesBarMeasures.inset, 0f, by), mix(across, height, by))
+    }
+
+    /** Search (0) and Compose (1), at the capsule's end, gone as it folds. */
+    fun action(index: Int, progress: Float): BarPlace {
+        val by = progress.coerceIn(0f, 1f)
+        val start = closed - SpacesBarMeasures.inset - SpacesBarMeasures.action * (2 - index)
+        return BarPlace(mix(start, 0f, by), mix(SpacesBarMeasures.action, height, by), leaving(progress))
     }
 
     /** A Space within the row's window. The highlighted one is the whole button while closed. */
@@ -230,10 +234,10 @@ class SpacesBarGeometry(val width: Float, val leads: Boolean = false) {
         private const val EdgeZone = 34f
         private const val EdgeRate = 26f
 
-        /** Where the open row starts, after the folded tabs. */
+        /** Where the open row starts, after the folded capsule. */
         val rowStart = SpacesBarMeasures.height + SpacesBarMeasures.gap
 
-        /** For an open row [width] wide with no tabs beside it (the sidebar's): a point in it is [rowStart] further along. */
+        /** For an open row [width] wide with nothing beside it (the sidebar's): a point in it is [rowStart] further along. */
         fun ofRow(width: Float) = SpacesBarGeometry(width + rowStart)
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +43,7 @@ import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.RowDivider
+import com.riangle.nimbra.design.SectionHeader
 import com.riangle.nimbra.design.SheetLeading
 import com.riangle.nimbra.design.ToggleRow
 import com.riangle.nimbra.model.AppState
@@ -79,7 +81,22 @@ fun SettingsView(state: AppState, actions: SettingsActions, backup: @Composable 
     // Debug builds can start at the end, for screenshots of Backup (`--es settingsAt bottom`).
     LaunchedEffect(scroll.maxValue) { if (SettingsPage.startsAtBottom && scroll.maxValue > 0) scroll.scrollTo(scroll.maxValue) }
     SettingsScreen(stringResource(R.string.settings), SheetLeading.Close, actions.close, scroll) {
-        SettingsHeader(stringResource(R.string.accounts_header))
+        Row(verticalAlignment = Alignment.Bottom) {
+            SectionHeader(stringResource(R.string.accounts_header), Modifier.weight(1f).padding(start = 4.dp, top = 10.dp))
+            // Their order, in every list of accounts.
+            if (state.allAccounts.size > 1) {
+                val hint = stringResource(R.string.edit_accounts_hint)
+                Text(
+                    stringResource(R.string.edit),
+                    style = NimbraTextStyle.SubheadMedium.style,
+                    color = NimbraTheme.colors.accent,
+                    modifier = Modifier
+                        .padding(end = 4.dp)
+                        .clickable(role = Role.Button) { actions.open(SettingsPage.AccountOrder) }
+                        .semantics { onClick(label = hint) { actions.open(SettingsPage.AccountOrder); true } },
+                )
+            }
+        }
         GroupCard {
             state.allAccounts.forEachIndexed { index, account ->
                 SettingsAccountRow(account, divider = index > 0) { actions.open(SettingsPage.Account(account.id)) }
