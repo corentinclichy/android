@@ -23,4 +23,17 @@
     <string name="up_to_date">Aktuální</string>
     <string name="group_starred">S HVĚZDIČKOU</string>
     <string name="group_everything_else">VŠE OSTATNÍ</string>
+    <string name="reconnect_account">Připoj znovu svůj účet</string>
+    <string name="reconnect_accounts">Připoj znovu své účty</string>
+    <string name="reconnect_message">Přihlas se, ať dostaneš svou poštu.</string>
+    <string name="open_without_waiting">Otevřít bez čekání</string>
+    <string name="account_is_signed_out">Účet %s je odhlášený</string>
+    <plurals name="accounts_signed_out">
+        <item quantity="few">%d odhlášené účty</item>
+        <item quantity="many">%d odhlášeného účtu</item>
+        <item quantity="one">%d odhlášený účet</item>
+        <item quantity="other">%d odhlášených účtů</item>
+    </plurals>
+    <string name="signed_out_no_new_mail">Nová pošta nepřichází.</string>
+    <string name="signed_in">Přihlášeno</string>
 </resources>

@@ -216,6 +216,7 @@ fun MainTabs(model: AppModel, state: AppState) {
             navigation<InboxTab>(startDestination = InboxRoute) {
                 composable<InboxRoute> {
                     InboxScreen(
+                        model = model,
                         state = state,
                         bottomInset = bottomInset,
                         reselections = reselections[AppTab.Inbox] ?: 0,
@@ -298,6 +299,7 @@ fun MainTabs(model: AppModel, state: AppState) {
                     val mailbox = mailboxOf(route.mailbox) ?: return@composable
                     val key = ListingKey(route.accountId, mailbox)
                     MailboxListScreen(
+                        model = model,
                         state = state,
                         key = key,
                         bottomInset = bottomInset,

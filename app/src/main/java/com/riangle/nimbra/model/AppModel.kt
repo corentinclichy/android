@@ -175,6 +175,11 @@ data class AppState(
     val lastShown: ListingKey? = null,
     /** Accounts whose sign-in is gone. */
     val signedOut: Set<String> = emptySet(),
+    /**
+     * The accounts the Inbox lists to sign in to, from the first sign-in started there until
+     * the last one is done or the mail is opened without it (`SignInList`).
+     */
+    val reconnecting: List<String> = emptyList(),
     /** A sign-in is under way (the provider's page, then the engine finishing it). */
     val isSigningIn: Boolean = false,
     /** The alert, while it is up (what the person did that failed). Dismissing it clears it. */
@@ -633,11 +638,11 @@ class AppModel(
             } else {
                 state.signedOut
             }
-            state.copy(signedOut = signedOut, alert = if (report) error else state.alert)
+            state.withSignedOut(signedOut).copy(alert = if (report) error else state.alert)
         }
     }
 
     /** A call got through to the server: the account is online and signed in. */
     internal fun reached(accountId: String) =
-        _state.update { it.copy(isOffline = false, isOfflineConfirmed = false, signedOut = it.signedOut - accountId) }
+        _state.update { it.withSignedOut(it.signedOut - accountId).copy(isOffline = false, isOfflineConfirmed = false) }
 }

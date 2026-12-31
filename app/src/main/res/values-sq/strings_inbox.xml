@@ -21,4 +21,15 @@
     <string name="up_to_date">I përditësuar</string>
     <string name="group_starred">TË PREFERUARAT</string>
     <string name="group_everything_else">GJITHÇKA TJETËR</string>
+    <string name="reconnect_account">Rilidhni llogarinë tuaj</string>
+    <string name="reconnect_accounts">Rilidhni llogaritë tuaja</string>
+    <string name="reconnect_message">Hyni për të marrë postën tuaj.</string>
+    <string name="open_without_waiting">Hap pa pritur</string>
+    <string name="account_is_signed_out">%s është jashtë llogarisë</string>
+    <plurals name="accounts_signed_out">
+        <item quantity="one">%d llogari e shkëputur</item>
+        <item quantity="other">%d llogari të shkëputura</item>
+    </plurals>
+    <string name="signed_out_no_new_mail">Posta e re nuk po mbërrin.</string>
+    <string name="signed_in">I hyrë</string>
 </resources>

@@ -21,4 +21,15 @@
     <string name="up_to_date">Ajan tasalla</string>
     <string name="group_starred">TÄHDELLISET</string>
     <string name="group_everything_else">KAIKKI MUU</string>
+    <string name="reconnect_account">Yhdistä tilisi uudelleen</string>
+    <string name="reconnect_accounts">Yhdistä tilisi uudelleen</string>
+    <string name="reconnect_message">Kirjaudu sisään, niin saat sähköpostisi.</string>
+    <string name="open_without_waiting">Avaa odottamatta</string>
+    <string name="account_is_signed_out">%s on kirjattu ulos</string>
+    <plurals name="accounts_signed_out">
+        <item quantity="one">%d tili kirjattu ulos</item>
+        <item quantity="other">%d tiliä kirjattu ulos</item>
+    </plurals>
+    <string name="signed_out_no_new_mail">Uusia viestejä ei saavu.</string>
+    <string name="signed_in">Kirjautunut sisään</string>
 </resources>

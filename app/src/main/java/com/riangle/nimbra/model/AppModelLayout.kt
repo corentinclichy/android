@@ -81,7 +81,7 @@ fun AppState.isLoading(choice: ListChoice): Boolean = when (choice) {
  * inboxes alike.
  */
 fun AppState.isInboxZero(choice: ListChoice): Boolean = when (choice) {
-    ListChoice.Inbox -> inboxListing?.threads.isNullOrEmpty() && inboxListing?.isListed == true
+    ListChoice.Inbox -> inboxListing?.threads.isNullOrEmpty() && inboxListing?.isListed == true && inboxAccountsToSignIn.isEmpty()
     is ListChoice.Listing -> choice.key == ListingKey.allInboxes &&
         listings[choice.key]?.threads.isNullOrEmpty() && listings[choice.key]?.isListed == true
     is ListChoice.Gatekeeper, is ListChoice.Scheduled, ListChoice.Templates -> false

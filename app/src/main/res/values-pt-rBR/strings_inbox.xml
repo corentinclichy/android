@@ -22,4 +22,16 @@
     <string name="up_to_date">Tudo em dia</string>
     <string name="group_starred">COM ESTRELA</string>
     <string name="group_everything_else">TODO O RESTO</string>
+    <string name="reconnect_account">Reconecte sua conta</string>
+    <string name="reconnect_accounts">Reconecte suas contas</string>
+    <string name="reconnect_message">Entre para receber seus e-mails.</string>
+    <string name="open_without_waiting">Abrir sem esperar</string>
+    <string name="account_is_signed_out">%s: conta desconectada</string>
+    <plurals name="accounts_signed_out">
+        <item quantity="many">%d de contas desconectadas</item>
+        <item quantity="one">%d conta desconectada</item>
+        <item quantity="other">%d contas desconectadas</item>
+    </plurals>
+    <string name="signed_out_no_new_mail">Novos e‑mails não estão chegando.</string>
+    <string name="signed_in">Conectada</string>
 </resources>

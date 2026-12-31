@@ -22,8 +22,10 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -47,8 +49,11 @@ import com.riangle.nimbra.features.gatekeeper.KeepsTopForWaitingLine
 import com.riangle.nimbra.features.gatekeeper.waitingLine
 import com.riangle.nimbra.features.inbox.ChromeRow
 import com.riangle.nimbra.features.inbox.ListEnd
+import com.riangle.nimbra.features.inbox.SignInList
+import com.riangle.nimbra.features.inbox.SignInSheet
 import com.riangle.nimbra.features.inbox.ThreadSwipes
 import com.riangle.nimbra.features.inbox.markAllReadText
+import com.riangle.nimbra.features.inbox.signedOutCard
 import com.riangle.nimbra.features.inbox.threadSections
 import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.selection.SelectionHeaderRow
@@ -56,6 +61,8 @@ import com.riangle.nimbra.features.selection.SelectsThreads
 import com.riangle.nimbra.features.selection.rowSelecting
 import com.riangle.nimbra.features.inbox.SenderGroupScreen
 import com.riangle.nimbra.features.inbox.senderGroupRows
+import com.riangle.nimbra.model.AppModel
+import com.riangle.nimbra.model.accountsToSignIn
 import com.riangle.nimbra.model.entries
 import com.riangle.nimbra.model.groupsBySender
 import com.riangle.nimbra.model.AppState
@@ -74,7 +81,9 @@ import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.labelColor
 import com.riangle.nimbra.model.labelNames
 import com.riangle.nimbra.model.labels
+import com.riangle.nimbra.model.refreshMailbox
 import com.riangle.nimbra.model.sharedFolder
+import com.riangle.nimbra.model.signedOutAccounts
 import com.riangle.nimbra.model.waitingPeople
 import com.riangle.nimbra.model.wakeTime
 import kotlinx.coroutines.delay
@@ -97,6 +106,7 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MailboxListScreen(
+    model: AppModel,
     state: AppState,
     key: ListingKey,
     bottomInset: Dp,
@@ -152,6 +162,18 @@ fun MailboxListScreen(
     LaunchedEffect(label != null) {
         if (label != null) hadLabel = true else if (hadLabel) onBack()
     }
+    // Nothing to show until they are signed in to: they are listed in the mail's place.
+    val toSignIn = state.accountsToSignIn(key)
+    val signedOut = state.signedOutAccounts(key)
+    val warned = if (key.mailbox == Mailbox.Inbox && toSignIn.isEmpty() && !isSelecting) signedOut else emptyList()
+    var signsIn by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
+    signsIn?.let { ids -> SignInSheet(model, state, ids) { signsIn = null } }
+    // An account signed in to from here: its mail comes in (a sign-in refreshes inboxes only).
+    var signedOutBefore by remember(key) { mutableIntStateOf(signedOut.size) }
+    LaunchedEffect(signedOut.size) {
+        if (signedOut.size < signedOutBefore && key.mailbox != Mailbox.Inbox) model.refreshMailbox(key)
+        signedOutBefore = signedOut.size
+    }
     // All inboxes, or an account's Inbox, empty: Inbox zero behind the list, as the Inbox tab shows it.
     val isZero = key.mailbox == Mailbox.Inbox && threads.isEmpty() && listing?.isListed == true
     val pull = rememberPullToRefreshState()
@@ -180,7 +202,9 @@ fun MailboxListScreen(
         }
         PullToCheckBox(onCheck = onRefresh, modifier = Modifier.weight(1f), state = pull) {
             KeepsTopForWaitingLine(list, onGatekeeper != null && !isSelecting && state.waitingPeople(key).isNotEmpty())
+            KeepsTopForWaitingLine(list, warned.isNotEmpty())
             LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = 8.dp, bottom = bottomInset)) {
+                signedOutCard(warned) { signsIn = ArrayList(it) }
                 if (key.mailbox == Mailbox.Inbox && !isSelecting && onGatekeeper != null) waitingLine(state, key, onGatekeeper, overSky = isZero)
                 when {
                     threads.isNotEmpty() -> {
@@ -221,6 +245,7 @@ fun MailboxListScreen(
                     listing?.isListed == true -> item(key = "empty") {
                         EmptyMailboxView(key.mailbox, title, Modifier.padding(top = 200.dp))
                     }
+                    toSignIn.isNotEmpty() -> item(key = "sign-in") { SignInList(model, state, toSignIn, Modifier.animateItem()) }
                     listing?.isUnavailable == true -> item(key = "unavailable") { MessagesUnavailable(onRefresh) }
                     else -> item(key = "loading") { LoadingRows(stringResource(R.string.loading_mail)) }
                 }

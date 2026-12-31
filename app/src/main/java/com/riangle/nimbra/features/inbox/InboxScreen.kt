@@ -19,6 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -40,7 +44,9 @@ import com.riangle.nimbra.features.mailboxes.rowMenuItems
 import com.riangle.nimbra.features.selection.SelectionHeaderRow
 import com.riangle.nimbra.features.selection.SelectsThreads
 import com.riangle.nimbra.features.selection.rowSelecting
+import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.ListEntry
+import com.riangle.nimbra.model.canOpenInbox
 import com.riangle.nimbra.model.entries
 import com.riangle.nimbra.model.groupsBySender
 import com.riangle.nimbra.model.AppState
@@ -48,9 +54,14 @@ import com.riangle.nimbra.model.InboxFilter
 import com.riangle.nimbra.model.InboxSplit
 import com.riangle.nimbra.model.InboxType
 import com.riangle.nimbra.model.ThreadGroup
+import com.riangle.nimbra.model.inboxAccountsToSignIn
 import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.labelColor
 import com.riangle.nimbra.model.labelNames
+import com.riangle.nimbra.model.shownSplit
+import com.riangle.nimbra.model.signedOutAccounts
+import com.riangle.nimbra.model.startReconnecting
+import com.riangle.nimbra.model.stopReconnecting
 import com.riangle.nimbra.model.waitingPeople
 
 /**
@@ -74,6 +85,7 @@ import com.riangle.nimbra.model.waitingPeople
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InboxScreen(
+    model: AppModel,
     state: AppState,
     bottomInset: Dp,
     reselections: Int,
@@ -110,10 +122,16 @@ fun InboxScreen(
     if (selecting != null) SelectsThreads(state, key, selecting)
     val isSelecting = state.isSelecting(key)
     // Inbox zero fills the screen behind the bar and the chips; its words come down with the pull.
-    val isZero = threads.isEmpty() && listing?.isListed == true
+    // Nothing to show until they are signed in to: they are listed in the mail's place.
+    val toSignIn = state.inboxAccountsToSignIn
+    val signedOut = if (toSignIn.isEmpty() && !isSelecting) state.signedOutAccounts(key) else emptyList()
+    var signsIn by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
+    val isZero = threads.isEmpty() && listing?.isListed == true && toSignIn.isEmpty()
     val pull = rememberPullToRefreshState()
     if (isZero && showsInboxZero) InboxZeroView(state.zeroLook, pull = pull.gap)
-    val chips = showsChips && state.inboxHasSplit
+    // In a category the chips stay: they are the way back to the whole inbox.
+    val chips = showsChips && state.inboxHasSplit && (toSignIn.isEmpty() || state.shownSplit != null)
+    signsIn?.let { ids -> SignInSheet(model, state, ids) { signsIn = null } }
     Column(Modifier.fillMaxSize().then(if (isZero) Modifier else Modifier.background(colors.bgList)).statusBarsPadding()) {
         if (bar != null) {
             bar()
@@ -132,21 +150,30 @@ fun InboxScreen(
                         onSettings = onSettings,
                         modifier = Modifier.padding(top = 6.dp),
                         titleLeads = titleLeads,
-                        onMarkAllRead = onMarkAllRead,
-                        onSelect = if (selecting != null && key != null && shown.isNotEmpty()) ({ selecting.begin(key, null) }) else null,
+                        onMarkAllRead = onMarkAllRead.takeIf { toSignIn.isEmpty() },
+                        onSelect = if (selecting != null && key != null && shown.isNotEmpty() && toSignIn.isEmpty()) ({ selecting.begin(key, null) }) else null,
                     )
                 }
             }
         }
         PullToCheckBox(onCheck = onRefresh, modifier = Modifier.weight(1f), state = pull) {
-            val isLineShown = onGatekeeper != null && !isSelecting && state.waitingPeople(key).isNotEmpty()
+            val isLineShown = onGatekeeper != null && !isSelecting && toSignIn.isEmpty() && state.waitingPeople(key).isNotEmpty()
             KeepsTopForWaitingLine(list, isLineShown)
+            KeepsTopForWaitingLine(list, signedOut.isNotEmpty())
             LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = bottomInset)) {
                 if (chips) {
                     item(key = "chips") { SplitChips(state, onSplit, Modifier.padding(top = 12.dp, bottom = 16.dp)) }
                 }
+                signedOutCard(signedOut) { signsIn = ArrayList(it) }
                 if (isLineShown) waitingLine(state, key, onGatekeeper, overSky = isZero)
                 when {
+                    toSignIn.isNotEmpty() -> item(key = "sign-in") {
+                        SignInList(
+                            model, state, toSignIn, Modifier.animateItem(),
+                            starts = { model.startReconnecting() },
+                            open = if (state.canOpenInbox) ({ model.stopReconnecting() }) else null,
+                        )
+                    }
                     threads.isNotEmpty() -> {
                         if (!chips && !isLineShown) item(key = "gap") { Spacer(Modifier.height(12.dp)) }
                         if (shown.isEmpty()) {

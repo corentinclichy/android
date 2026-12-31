@@ -83,6 +83,7 @@ import com.riangle.nimbra.model.answerSender
 import com.riangle.nimbra.model.cancelToast
 import com.riangle.nimbra.model.closeSenderGroup
 import com.riangle.nimbra.model.endRelatedSearch
+import com.riangle.nimbra.model.isInboxZero
 import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.listShown
 import com.riangle.nimbra.model.loadMoreInbox
@@ -211,7 +212,7 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
     }
 
     // 07 · Inbox zero: the Inbox is empty, and listed; one sky behind both sides.
-    val isInboxZero = tab == AppTab.Inbox && gatekeeper == null && state.inboxListing?.threads.isNullOrEmpty() && state.inboxListing?.isListed == true
+    val isInboxZero = tab == AppTab.Inbox && gatekeeper == null && state.isInboxZero(ListChoice.Inbox)
     val sidebarButton = @Composable {
         GlassIconButton(NimbraIcon.Sidebar, stringResource(if (showsList) R.string.hide_list else R.string.show_list), { showsList = !showsList })
     }
@@ -334,6 +335,7 @@ private fun ListSide(
             LocalRowsAreNarrow provides isNarrow,
         ) {
             InboxScreen(
+                model = model,
                 state = state,
                 bottomInset = bottomInset,
                 reselections = 0,
@@ -425,6 +427,7 @@ private fun Detail(
         }
         tab == AppTab.Mailboxes && mailbox != null -> key(mailbox) {
             MailboxListScreen(
+                model = model,
                 state = state,
                 key = mailbox,
                 bottomInset = 24.dp,
@@ -446,6 +449,7 @@ private fun Detail(
         }
         // 06 · Mailboxes · Open: the account's inbox beside them, its threads opening over it.
         tab == AppTab.Mailboxes -> InboxScreen(
+            model = model,
             state = state,
             bottomInset = 24.dp,
             reselections = 0,

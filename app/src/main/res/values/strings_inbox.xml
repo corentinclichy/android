@@ -26,4 +26,15 @@
     <!-- Starred first (Settings › Appearance › Inbox type) -->
     <string name="group_starred">STARRED</string>
     <string name="group_everything_else">EVERYTHING ELSE</string>
+    <string name="reconnect_account">Reconnect your account</string>
+    <string name="reconnect_accounts">Reconnect your accounts</string>
+    <string name="reconnect_message">Sign in to get your mail.</string>
+    <string name="open_without_waiting">Open without waiting</string>
+    <string name="account_is_signed_out">%s is signed out</string>
+    <plurals name="accounts_signed_out">
+        <item quantity="one">%d account signed out</item>
+        <item quantity="other">%d accounts signed out</item>
+    </plurals>
+    <string name="signed_out_no_new_mail">New mail isn’t arriving.</string>
+    <string name="signed_in">Signed in</string>
 </resources>

@@ -77,6 +77,7 @@ import com.riangle.nimbra.model.hasUnread
 import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.listShown
 import com.riangle.nimbra.model.listingKey
+import com.riangle.nimbra.model.listsAccountsToSignIn
 import com.riangle.nimbra.model.loadMoreInbox
 import com.riangle.nimbra.model.loadMoreMailbox
 import com.riangle.nimbra.model.markAllRead
@@ -140,6 +141,7 @@ fun ListColumn(
         CompositionLocalProvider(LocalThreadSelection provides ThreadSelection(selection), LocalListInset provides 8.dp) {
             when (list) {
                 ListChoice.Inbox -> InboxScreen(
+                    model = model,
                     state = state,
                     bottomInset = bottomInset,
                     reselections = 0,
@@ -172,6 +174,7 @@ fun ListColumn(
                 is ListChoice.Listing -> {
                     val key = list.key
                     MailboxListScreen(
+                        model = model,
                         state = state,
                         key = key,
                         bottomInset = bottomInset,
@@ -287,14 +290,16 @@ private fun Bar(model: AppModel, state: AppState, list: ListChoice, isSidebarHid
 @Composable
 private fun More(model: AppModel, state: AppState, list: ListChoice, selecting: ListSelecting) {
     val key = state.listingKey(list)
-    val canSelect = key != null && state.selectableThreads(key).isNotEmpty()
-    val hasUnread = key != null && state.hasUnread(key)
+    // Not while accounts to sign in to are listed in the mail's place: it isn't in sight.
+    val inSight = key != null && !state.listsAccountsToSignIn(list)
+    val canSelect = inSight && state.selectableThreads(key).isNotEmpty()
+    val hasUnread = inSight && state.hasUnread(key)
     val colors = NimbraTheme.colors
     var open by remember { mutableStateOf(false) }
     Box {
         GlassIconButton(NimbraIcon.More, stringResource(R.string.more), { open = true }, enabled = list == ListChoice.Inbox || canSelect || hasUnread)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surfaceRaised) {
-            if (key != null && canSelect) {
+            if (canSelect) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.select), style = NimbraTextStyle.Body.style) },
                     onClick = {

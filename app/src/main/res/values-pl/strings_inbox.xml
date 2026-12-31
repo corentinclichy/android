@@ -23,4 +23,17 @@
     <string name="up_to_date">Aktualne</string>
     <string name="group_starred">OZNACZONE GWIAZDKĄ</string>
     <string name="group_everything_else">CAŁA RESZTA</string>
+    <string name="reconnect_account">Połącz ponownie swoje konto</string>
+    <string name="reconnect_accounts">Połącz ponownie swoje konta</string>
+    <string name="reconnect_message">Zaloguj się, aby otrzymać swoją pocztę.</string>
+    <string name="open_without_waiting">Otwórz bez czekania</string>
+    <string name="account_is_signed_out">Konto %s jest wylogowane</string>
+    <plurals name="accounts_signed_out">
+        <item quantity="few">%d wylogowane konta</item>
+        <item quantity="many">%d wylogowanych kont</item>
+        <item quantity="one">%d wylogowane konto</item>
+        <item quantity="other">%d wylogowanego konta</item>
+    </plurals>
+    <string name="signed_out_no_new_mail">Nowa poczta nie przychodzi.</string>
+    <string name="signed_in">Zalogowano</string>
 </resources>
