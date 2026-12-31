@@ -32,4 +32,14 @@
     </plurals>
     <string name="signed_out_no_new_mail">Az új levelek nem érkeznek meg.</string>
     <string name="signed_in">Bejelentkezve</string>
+    <plurals name="strip_unread">
+        <item quantity="one">%d olvasatlan</item>
+        <item quantity="other">%d olvasatlan</item>
+    </plurals>
+    <plurals name="see_unread">
+        <item quantity="one">%d olvasatlan megnyitása</item>
+        <item quantity="other">%d olvasatlan megnyitása</item>
+    </plurals>
+    <string name="show_all_mail">Összes megjelenítése</string>
+    <string name="next_category">Következő: %1$s %2$d</string>
 </resources>

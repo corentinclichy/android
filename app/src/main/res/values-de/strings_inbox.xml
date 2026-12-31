@@ -32,4 +32,14 @@
     </plurals>
     <string name="signed_out_no_new_mail">Neue E‑Mails kommen nicht an.</string>
     <string name="signed_in">Angemeldet</string>
+    <plurals name="strip_unread">
+        <item quantity="one">%d ungelesen</item>
+        <item quantity="other">%d ungelesen</item>
+    </plurals>
+    <plurals name="see_unread">
+        <item quantity="one">%d ungelesene anzeigen</item>
+        <item quantity="other">%d ungelesene anzeigen</item>
+    </plurals>
+    <string name="show_all_mail">Alle anzeigen</string>
+    <string name="next_category">Weiter: %1$s %2$d</string>
 </resources>

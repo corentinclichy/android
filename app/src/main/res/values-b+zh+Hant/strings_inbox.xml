@@ -30,4 +30,12 @@
     </plurals>
     <string name="signed_out_no_new_mail">無法收到新郵件。</string>
     <string name="signed_in">已登入</string>
+    <plurals name="strip_unread">
+        <item quantity="other">%d 封未讀</item>
+    </plurals>
+    <plurals name="see_unread">
+        <item quantity="other">查看 %d 封未讀</item>
+    </plurals>
+    <string name="show_all_mail">顯示全部</string>
+    <string name="next_category">接下來：%1$s %2$d</string>
 </resources>

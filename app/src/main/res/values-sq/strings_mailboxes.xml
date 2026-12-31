@@ -53,7 +53,7 @@
         <item quantity="other">%1$s dhe %2$d të tjerë</item>
     </plurals>
     <string name="category_people">Njerëz</string>
-    <string name="category_notifications">Njoftime</string>
+    <string name="category_notifications">Njoftimet</string>
     <string name="category_newsletters">Buletine</string>
     <string name="category_other">Të tjera</string>
     <string name="inbox_categories_of">KATEGORITË E KUTISË HYRËSE · %1$s</string>

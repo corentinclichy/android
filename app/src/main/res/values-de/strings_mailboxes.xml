@@ -53,7 +53,7 @@
         <item quantity="other">%1$s und %2$d weitere</item>
     </plurals>
     <string name="category_people">Personen</string>
-    <string name="category_notifications">Benachrichtigungen</string>
+    <string name="category_notifications">Mitteilungen</string>
     <string name="category_newsletters">Newsletter</string>
     <string name="category_other">Sonstiges</string>
     <string name="inbox_categories_of">POSTEINGANGSKATEGORIEN · %1$s</string>

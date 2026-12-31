@@ -1,6 +1,8 @@
 package com.riangle.nimbra.features.inbox
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -10,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.res.stringResource
@@ -66,7 +69,17 @@ fun LazyListScope.threadSections(
     /** The group standing at a conversation, in its place (`senderGroupRows`). */
     groupRow: ((ThreadRow) -> (@Composable () -> Unit)?)? = null,
     headers: Boolean = true,
+    /** Across from the first heading, in the room of a button. */
+    besideFirst: (@Composable () -> Unit)? = null,
 ) {
+    fun header(key: String, isFirst: Boolean, title: @Composable () -> String) = item(key = key, contentType = "header") {
+        val beside = besideFirst.takeIf { isFirst }
+        Row(Modifier.animateItem().then(if (beside == null) Modifier else Modifier.heightIn(min = 48.dp).padding(end = 8.dp)), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { SectionHeaderRow(title()) }
+            beside?.invoke()
+        }
+    }
+
     fun rows(threads: List<ThreadRow>) = items(threads, key = { "${it.accountId}/${it.id}" }, contentType = { "row" }) { row ->
         groupRow?.invoke(row)?.let {
             Box(Modifier.animateItem()) { it() }
@@ -127,16 +140,14 @@ fun LazyListScope.threadSections(
     }
 
     if (starred != null) {
-        item(key = "header-starred", contentType = "header") { Box(Modifier.animateItem()) { SectionHeaderRow(stringResource(R.string.group_starred)) } }
+        header("header-starred", isFirst = true) { stringResource(R.string.group_starred) }
         rows(starred)
         if (groups.isNotEmpty()) {
-            item(key = "header-everything-else", contentType = "header") { Box(Modifier.animateItem()) { SectionHeaderRow(stringResource(R.string.group_everything_else)) } }
+            header("header-everything-else", isFirst = false) { stringResource(R.string.group_everything_else) }
         }
     }
     for (group in groups) {
-        if (headers) item(key = "header-${group.title}", contentType = "header") {
-            Box(Modifier.animateItem()) { SectionHeaderRow(group.title.text()) }
-        }
+        if (headers) header("header-${group.title}", isFirst = starred == null && group === groups.first()) { group.title.text() }
         rows(group.threads)
     }
 }

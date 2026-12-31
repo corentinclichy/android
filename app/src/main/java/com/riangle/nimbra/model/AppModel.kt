@@ -306,7 +306,7 @@ data class AppState(
     val isInboxMerged: Boolean get() = inboxMergesAccounts && spaceAccounts.size > 1
 
     /**
-     * Whether the Inbox tab has the split inbox's chips: the account's, or merged, any
+     * Whether the Inbox tab has the split inbox's category strip: the account's, or merged, any
      * account's (a category then lists every Gmail account's).
      */
     val inboxHasSplit: Boolean

@@ -3,6 +3,7 @@ package com.riangle.nimbra.features.inbox
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -121,7 +123,7 @@ fun InboxScreen(
     val selecting = swipes?.selecting
     if (selecting != null) SelectsThreads(state, key, selecting)
     val isSelecting = state.isSelecting(key)
-    // Inbox zero fills the screen behind the bar and the chips; its words come down with the pull.
+    // Inbox zero fills the screen behind the bar and the category strip; its words come down with the pull.
     // Nothing to show until they are signed in to: they are listed in the mail's place.
     val toSignIn = state.inboxAccountsToSignIn
     val signedOut = if (toSignIn.isEmpty() && !isSelecting) state.signedOutAccounts(key) else emptyList()
@@ -129,8 +131,8 @@ fun InboxScreen(
     val isZero = threads.isEmpty() && listing?.isListed == true && toSignIn.isEmpty()
     val pull = rememberPullToRefreshState()
     if (isZero && showsInboxZero) InboxZeroView(state.zeroLook, pull = pull.gap)
-    // In a category the chips stay: they are the way back to the whole inbox.
-    val chips = showsChips && state.inboxHasSplit && (toSignIn.isEmpty() || state.shownSplit != null)
+    // In a category the strip stays: it is the way back to the whole inbox.
+    val strip = showsChips && state.inboxHasSplit && (toSignIn.isEmpty() || state.shownSplit != null)
     signsIn?.let { ids -> SignInSheet(model, state, ids) { signsIn = null } }
     Column(Modifier.fillMaxSize().then(if (isZero) Modifier else Modifier.background(colors.bgList)).statusBarsPadding()) {
         if (bar != null) {
@@ -156,14 +158,22 @@ fun InboxScreen(
                 }
             }
         }
+        // Another box starts at its newest: the strip chooses it from anywhere in the list.
+        val split = state.shownSplit
+        var listedSplit by rememberSaveable { mutableStateOf(split) }
+        LaunchedEffect(split) {
+            if (split != listedSplit) list.scrollToItem(0)
+            listedSplit = split
+        }
+        val metrics = categoryStripMetrics()
+        val isFolded by rememberStripFolded(list)
         PullToCheckBox(onCheck = onRefresh, modifier = Modifier.weight(1f), state = pull) {
             val isLineShown = onGatekeeper != null && !isSelecting && toSignIn.isEmpty() && state.waitingPeople(key).isNotEmpty()
             KeepsTopForWaitingLine(list, isLineShown)
             KeepsTopForWaitingLine(list, signedOut.isNotEmpty())
-            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = bottomInset)) {
-                if (chips) {
-                    item(key = "chips") { SplitChips(state, onSplit, Modifier.padding(top = 12.dp, bottom = 16.dp)) }
-                }
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = if (strip) metrics.room else 0.dp, bottom = bottomInset)) {
+                // First whatever comes in under it, so a list at its top stays there.
+                if (strip) item(key = "under-strip") { Spacer(Modifier.height(4.dp)) }
                 signedOutCard(signedOut) { signsIn = ArrayList(it) }
                 if (isLineShown) waitingLine(state, key, onGatekeeper, overSky = isZero)
                 when {
@@ -175,16 +185,12 @@ fun InboxScreen(
                         )
                     }
                     threads.isNotEmpty() -> {
-                        if (!chips && !isLineShown) item(key = "gap") { Spacer(Modifier.height(12.dp)) }
+                        if (!strip && !isLineShown) item(key = "gap") { Spacer(Modifier.height(12.dp)) }
+                        val line: (@Composable () -> Unit)? = if (strip && !isSelecting) ({ UnreadLine(state, onFilter, onSplit) }) else null
                         if (shown.isEmpty()) {
+                            if (line != null) item(key = "unread-line") { Box(Modifier.fillMaxWidth().padding(end = 8.dp), contentAlignment = Alignment.CenterEnd) { line() } }
                             item(key = "no-unread") {
-                                Text(
-                                    stringResource(R.string.no_unread_mail),
-                                    style = NimbraTextStyle.Footnote.style,
-                                    color = colors.textTertiary,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
-                                )
+                                NoUnreadMail(state, offersNext = strip, onSplit, Modifier.padding(top = if (line == null) 40.dp else 8.dp))
                             }
                         }
                         val layout = ThreadGroup.inbox(entries.map { it.thread }, starredFirst = state.inboxType == InboxType.StarredFirst)
@@ -207,6 +213,7 @@ fun InboxScreen(
                             // All inboxes: each row can show its account's colour.
                             listsEveryAccount = key?.isEveryAccount == true,
                             groupRow = groupRows,
+                            besideFirst = line,
                         )
                         if (listing?.nextPage != null) {
                             item(key = "more") {
@@ -232,6 +239,7 @@ fun InboxScreen(
                     }
                 }
             }
+            if (strip) CategoryStrip(state, isFolded, metrics, onSplit, overSky = isZero)
         }
     }
 }

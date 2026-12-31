@@ -34,4 +34,16 @@
     </plurals>
     <string name="signed_out_no_new_mail">Novos e‑mails não estão chegando.</string>
     <string name="signed_in">Conectada</string>
+    <plurals name="strip_unread">
+        <item quantity="many">%d não lidas</item>
+        <item quantity="one">%d não lida</item>
+        <item quantity="other">%d não lidas</item>
+    </plurals>
+    <plurals name="see_unread">
+        <item quantity="many">Ver %d não lidas</item>
+        <item quantity="one">Ver %d não lida</item>
+        <item quantity="other">Ver %d não lidas</item>
+    </plurals>
+    <string name="show_all_mail">Mostrar tudo</string>
+    <string name="next_category">Próxima: %1$s %2$d</string>
 </resources>
