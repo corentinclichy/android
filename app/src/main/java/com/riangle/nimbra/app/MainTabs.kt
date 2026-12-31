@@ -1,6 +1,5 @@
 package com.riangle.nimbra.app
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -8,7 +7,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -78,7 +76,6 @@ import com.riangle.nimbra.model.ListingKey
 import com.riangle.nimbra.model.ThreadKey
 import com.riangle.nimbra.model.addAccount
 import com.riangle.nimbra.model.answerSender
-import com.riangle.nimbra.model.cancelToast
 import com.riangle.nimbra.model.endRelatedSearch
 import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.loadMoreInbox
@@ -107,7 +104,6 @@ import com.riangle.nimbra.model.showMailboxes
 import com.riangle.nimbra.model.shownSpace
 import com.riangle.nimbra.model.startCompose
 import com.riangle.nimbra.model.switchSpaceBy
-import com.riangle.nimbra.model.undoToast
 import com.riangle.nimbra.model.waiting
 import kotlinx.serialization.Serializable
 
@@ -421,20 +417,7 @@ fun MainTabs(model: AppModel, state: AppState) {
         val noticeBottom = if (overBar) TabBarMeasures.bottomGap + TabBarMeasures.height + 12.dp else ToastGap
         // The first sync's card where the toast floats, giving it the place while it shows.
         FirstSyncHost(state, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = noticeBottom))
-        AnimatedContent(
-            targetState = state.toast,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = noticeBottom),
-            transitionSpec = {
-                (slideInVertically { it } + fadeIn(tween(250))) togetherWith (slideOutVertically { it } + fadeOut(tween(200)))
-            },
-            contentKey = { it?.id },
-            label = "toast",
-        ) { toast ->
-            if (toast != null) ToastHost(toast = toast, onUndo = { model.undoToast() }, onCancel = { model.cancelToast() })
-        }
+        ToastStack(model, state, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = noticeBottom))
     }
 }
 

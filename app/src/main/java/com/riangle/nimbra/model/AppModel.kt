@@ -152,6 +152,11 @@ data class AppState(
     val readerImagesFlipped: Set<ThreadKey> = emptySet(),
     /** The toast over the tab bar or the thread's action bar (Undo). */
     val toast: Toast? = null,
+    /**
+     * The toasts of messages still in their undo time that a newer one took the place of, oldest
+     * first. Each comes back as [toast] when the newer one goes.
+     */
+    val heldSendToasts: List<Toast> = emptyList(),
     /** Threads picked in a list to act on together, while selecting (AppModelSelection). */
     val selection: ThreadSelection? = null,
     /** The last engine call could not reach a server. Cleared by the next that does. */

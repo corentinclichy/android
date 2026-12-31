@@ -1,14 +1,12 @@
 package com.riangle.nimbra.app.duo
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -37,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.app.AppTab
 import com.riangle.nimbra.app.FirstSyncHost
-import com.riangle.nimbra.app.ToastHost
+import com.riangle.nimbra.app.ToastStack
 import com.riangle.nimbra.app.WindowShape
 import com.riangle.nimbra.app.keyboard.LocalMailKeys
 import com.riangle.nimbra.core.Mailbox
@@ -80,7 +78,6 @@ import com.riangle.nimbra.model.ListingKey
 import com.riangle.nimbra.model.ThreadKey
 import com.riangle.nimbra.model.addAccount
 import com.riangle.nimbra.model.answerSender
-import com.riangle.nimbra.model.cancelToast
 import com.riangle.nimbra.model.closeSenderGroup
 import com.riangle.nimbra.model.endRelatedSearch
 import com.riangle.nimbra.model.isSelecting
@@ -109,7 +106,6 @@ import com.riangle.nimbra.model.showMailboxes
 import com.riangle.nimbra.model.shownSpace
 import com.riangle.nimbra.model.startCompose
 import com.riangle.nimbra.model.switchSpaceBy
-import com.riangle.nimbra.model.undoToast
 import com.riangle.nimbra.model.waiting
 
 /**
@@ -480,15 +476,7 @@ private fun Detail(
 private fun Toasts(model: AppModel, state: AppState, modifier: Modifier, above: Dp) {
     // The first sync's card in the toast's place.
     FirstSyncHost(state, modifier.navigationBarsPadding().padding(bottom = above))
-    AnimatedContent(
-        targetState = state.toast,
-        modifier = modifier.navigationBarsPadding().padding(bottom = above),
-        transitionSpec = { (slideInVertically { it } + fadeIn(tween(250))) togetherWith (slideOutVertically { it } + fadeOut(tween(200))) },
-        contentKey = { it?.id },
-        label = "toast",
-    ) { toast ->
-        if (toast != null) ToastHost(toast = toast, onUndo = { model.undoToast() }, onCancel = { model.cancelToast() })
-    }
+    ToastStack(model, state, modifier.navigationBarsPadding().padding(bottom = above))
 }
 
 /** A bar at a side's foot that slides up into view and back down out of it (the tab bar, the selection's actions). */
