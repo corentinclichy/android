@@ -1,7 +1,6 @@
 package com.riangle.nimbra.model
 
 import com.riangle.nimbra.core.ThreadRow
-import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Month
@@ -52,9 +51,11 @@ data class ThreadGroup(val title: Title, val threads: List<ThreadRow>) {
             zone: ZoneId = ZoneId.systemDefault(),
             locale: Locale = Locale.getDefault(),
         ): List<ThreadGroup> {
+            val calendar = Calendar(now, zone, locale)
             val groups = LinkedHashMap<Title, MutableList<ThreadRow>>()
             for (thread in threads) {
-                groups.getOrPut(title(date(thread), kind, now, zone, locale)) { mutableListOf() }.add(thread)
+                val title = if (kind == Kind.Past) calendar.past(date(thread)) else calendar.upcoming(date(thread))
+                groups.getOrPut(title) { mutableListOf() }.add(thread)
             }
             return groups.map { (title, rows) -> ThreadGroup(title, rows) }
         }
@@ -79,31 +80,43 @@ data class ThreadGroup(val title: Title, val threads: List<ThreadRow>) {
                 groups = group(threads.filter { !it.starred }, Kind.Past, now = now, zone = zone, locale = locale),
             )
         }
+    }
 
-        private fun title(ms: Long, kind: Kind, now: Instant, zone: ZoneId, locale: Locale): Title {
-            val day = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
-            val today = now.atZone(zone).toLocalDate()
-            val firstDay: DayOfWeek = WeekFields.of(locale).firstDayOfWeek
-            fun weekStart(date: LocalDate) = date.with(TemporalAdjusters.previousOrSame(firstDay))
-            val sameWeek = weekStart(day) == weekStart(today)
-            return when (kind) {
-                Kind.Past -> when {
-                    // Or ahead: a sender's clock running fast.
-                    day >= today -> Title.Today
-                    day == today.minusDays(1) -> Title.Yesterday
-                    sameWeek -> Title.ThisWeek
-                    weekStart(day) == weekStart(today).minusWeeks(1) -> Title.LastWeek
-                    day.year == today.year -> Title.InMonth(day.month)
-                    else -> Title.InYear(day.year)
-                }
-                Kind.Upcoming -> when {
-                    day == today -> Title.Today
-                    day == today.plusDays(1) -> Title.Tomorrow
-                    sameWeek -> Title.ThisWeek
-                    weekStart(day) == weekStart(today).plusWeeks(1) -> Title.NextWeek
-                    else -> Title.Later
-                }
-            }
+    /**
+     * Where the days, weeks and months around [now] begin, in ms: worked out once for a list, which
+     * is grouped again at every change, so each of its threads only has numbers to compare.
+     */
+    private class Calendar(now: Instant, private val zone: ZoneId, locale: Locale) {
+        private val day: LocalDate = now.atZone(zone).toLocalDate()
+        private val week: LocalDate = day.with(TemporalAdjusters.previousOrSame(WeekFields.of(locale).firstDayOfWeek))
+        private val yesterday = start(day.minusDays(1))
+        private val today = start(day)
+        private val tomorrow = start(day.plusDays(1))
+        private val dayAfter = start(day.plusDays(2))
+        private val lastWeek = start(week.minusWeeks(1))
+        private val thisWeek = start(week)
+        private val nextWeek = start(week.plusWeeks(1))
+        private val weekAfter = start(week.plusWeeks(2))
+        /** This year's months so far, the latest first. */
+        private val months = (day.monthValue downTo 1).map { start(LocalDate.of(day.year, it, 1)) to Title.InMonth(Month.of(it)) }
+
+        private fun start(date: LocalDate): Long = date.atStartOfDay(zone).toInstant().toEpochMilli()
+
+        fun past(ms: Long): Title = when {
+            // Or ahead: a sender's clock running fast.
+            ms >= today -> Title.Today
+            ms >= yesterday -> Title.Yesterday
+            ms >= thisWeek -> Title.ThisWeek
+            ms >= lastWeek -> Title.LastWeek
+            else -> months.firstOrNull { ms >= it.first }?.second ?: Title.InYear(Instant.ofEpochMilli(ms).atZone(zone).year)
+        }
+
+        fun upcoming(ms: Long): Title = when {
+            ms in today until tomorrow -> Title.Today
+            ms in tomorrow until dayAfter -> Title.Tomorrow
+            ms in thisWeek until nextWeek -> Title.ThisWeek
+            ms in nextWeek until weekAfter -> Title.NextWeek
+            else -> Title.Later
         }
     }
 }
