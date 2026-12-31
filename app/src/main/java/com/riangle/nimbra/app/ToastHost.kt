@@ -41,6 +41,9 @@ fun ToastHost(toast: Toast, onUndo: () -> Unit, modifier: Modifier = Modifier, o
         is Toast.What.Blocked -> NimbraIcon.Ban to stringResource(R.string.sender_blocked, what.name)
         is Toast.What.SenderAccepted -> NimbraIcon.Check to stringResource(R.string.gatekeeper_accepted, what.name)
         is Toast.What.SenderRefused -> NimbraIcon.Ban to stringResource(R.string.gatekeeper_blocked, what.name)
+        is Toast.What.SendersAnswered -> (if (what.anyAccepted) NimbraIcon.Check else NimbraIcon.Ban) to
+            pluralStringResource(R.plurals.gatekeeper_answered, what.count, what.count)
+        Toast.What.UnblockNeedsConnection -> NimbraIcon.WifiOff to stringResource(R.string.gatekeeper_undo_offline)
         Toast.What.BlockNeedsConnection -> NimbraIcon.WifiOff to stringResource(R.string.gatekeeper_offline)
         is Toast.What.Unblocked -> NimbraIcon.Ban to stringResource(R.string.sender_unblocked, what.name)
         Toast.What.MarkedDone -> NimbraIcon.Done to stringResource(R.string.marked_done)

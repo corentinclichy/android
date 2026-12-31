@@ -63,6 +63,10 @@ data class Toast(
         /** Gatekeeper: a new sender accepted, or blocked, by their name or address. */
         data class SenderAccepted(val name: String) : What
         data class SenderRefused(val name: String) : What
+        /** Gatekeeper: [count] senders answered in a row, with one Undo for all of them. */
+        data class SendersAnswered(val count: Int, val anyAccepted: Boolean) : What
+        /** Gatekeeper: Undo of a block, offline: they are still blocked. */
+        data object UnblockNeedsConnection : What
         /** Gatekeeper: Block, offline: they wait again. */
         data object BlockNeedsConnection : What
         /** A sender unblocked, by their name or address. */

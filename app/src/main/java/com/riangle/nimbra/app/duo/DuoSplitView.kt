@@ -110,6 +110,7 @@ import com.riangle.nimbra.model.shownSpace
 import com.riangle.nimbra.model.startCompose
 import com.riangle.nimbra.model.switchSpaceBy
 import com.riangle.nimbra.model.undoToast
+import com.riangle.nimbra.model.takesAnswerTap
 import com.riangle.nimbra.model.waiting
 
 /**
@@ -200,7 +201,8 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
     }
     // The answer about the sender of a mail opened from there.
     val answer: ((Boolean) -> Unit)? = gatekeeper?.let { shown ->
-        { accept ->
+        answered@{ accept ->
+            if (!model.takesAnswerTap()) return@answered
             selection?.let { model.answerSender(it, accept) }
             selection = null
             showsList = true

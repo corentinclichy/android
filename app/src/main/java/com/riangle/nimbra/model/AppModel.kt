@@ -483,6 +483,10 @@ class AppModel(
     internal val pendingAnswers = mutableMapOf<WaitingSender, PendingAnswer>()
     /** The last answer or Undo about each sender: the next one waits for it. */
     internal val answerTurns = mutableMapOf<WaitingSender, Job>()
+    /** The answers the toast up speaks for, by its id: one given meanwhile joins them. */
+    internal var answerNotice: Pair<Long, List<Answered>>? = null
+    /** When the last answer was tapped, in ms: a second tap right after it is not one ([takesAnswerTap]). */
+    internal var lastAnswerTap: Long? = null
     /** Each account's last switch in Settings: the next one waits for it. */
     internal val gatekeeperSwitches = mutableMapOf<String, Job>()
     /** Bumped as an answer, an Undo or a switch starts and ends: who waits, read before, is read again. */
