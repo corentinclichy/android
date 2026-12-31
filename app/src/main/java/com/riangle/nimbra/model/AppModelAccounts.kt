@@ -158,6 +158,7 @@ internal fun AppModel.putAwayAccount(id: String) = _state.update { state ->
         },
         mailboxes = state.mailboxes - id,
         sharedFolders = state.sharedFolders - id,
+        labelsKeepingMail = state.labelsKeepingMail - id,
         unread = state.unread - id,
         totals = state.totals - id,
         snoozes = state.snoozes - id,

@@ -111,6 +111,11 @@ data class AppState(
     val mailboxes: Map<String, List<MailboxEntry>> = emptyMap(),
     /** The folders of the shared mailboxes each account opens, once listed by its server (SharedMailboxes). */
     val sharedFolders: Map<String, List<SharedFolder>> = emptyMap(),
+    /**
+     * The tags and Proton Mail labels and folders of accounts with folders, by id, as last listed
+     * (`refreshLabels`): deleting one keeps its mail.
+     */
+    val labelsKeepingMail: Map<String, Map<String, LabelDeletion>> = emptyMap(),
     /** Unread threads per account, by label id ("INBOX", "CATEGORY_PERSONAL"). */
     val unread: Map<String, Map<String, Int>> = emptyMap(),
     /** Total threads per account, by label id ("DRAFT" for Drafts' count). */
