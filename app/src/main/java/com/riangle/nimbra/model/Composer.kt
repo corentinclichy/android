@@ -218,6 +218,13 @@ class Composer(kind: Kind, from: String, internal val functions: EngineFunctions
             subject.isNotBlank() ||
             files.any { !it.isOwnKey } || kept.isNotEmpty()
 
+    /**
+     * It opens with the cursor in the message: a reply that has who it goes to and nothing
+     * written yet. One that comes back with its words (Undo send) is there to be read first.
+     */
+    val startsInMessage: Boolean
+        get() = (kind == Kind.Reply || kind == Kind.ReplyAll) && to.isNotEmpty() && written.isEmpty()
+
     /** The account's public key goes with it. */
     val attachesKey: Boolean get() = files.any { it.isOwnKey } || kept.any(::isOwnKey)
 

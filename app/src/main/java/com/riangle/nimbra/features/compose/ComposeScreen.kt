@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -173,6 +174,8 @@ fun ComposeScreen(model: AppModel, state: AppState, composer: Composer) {
     val editor = remember(composer.id) { ComposeEditorModel() }
     val requesters = remember { Composer.Field.entries.associateWith { FocusRequester() } }
     val subjectFocus = remember { FocusRequester() }
+    /** The message's page was ready once: loaded again (a rotation, its process gone), it does not move the cursor. */
+    var hasOpened by rememberSaveable(composer.id) { mutableStateOf(false) }
     var focused by remember { mutableStateOf<Composer.Field?>(null) }
     var suggestions by remember { mutableStateOf(emptyList<Person>()) }
     var isPickingFrom by remember { mutableStateOf(false) }
@@ -272,11 +275,15 @@ fun ComposeScreen(model: AppModel, state: AppState, composer: Composer) {
         editor.ready = {
             editor.load(composer.written, composer.quoted, focus = false)
             // Opened from Mailboxes › Templates: its text goes in, ready to go on after it.
-            composer.template?.let {
+            val template = composer.template
+            if (template != null) {
                 composer.template = null
-                editor.insertTemplate(it)
+                editor.insertTemplate(template)
+                editor.type()
+            } else if (!hasOpened && focused == null && !isSubjectFocused && composer.startsInMessage) {
                 editor.type()
             }
+            hasOpened = true
             scope.launch { showSignature() }
         }
         if (composer.template == null && composer.to.isEmpty() && composer.kind != Composer.Kind.Draft) requesters.getValue(Composer.Field.To).requestFocus()
