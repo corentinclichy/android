@@ -95,4 +95,7 @@
     <string name="spaces_menu_badge_hide">バッジから除外</string>
     <string name="spaces_menu_badge_show">バッジに表示</string>
     <string name="settings_spaces_off_badge">バッジに含めない</string>
+    <string name="spaces_button_side">スペースボタン</string>
+    <string name="spaces_button_left">左</string>
+    <string name="spaces_button_right">右</string>
 </resources>

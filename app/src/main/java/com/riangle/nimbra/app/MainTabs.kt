@@ -84,6 +84,7 @@ import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.loadMoreInbox
 import com.riangle.nimbra.model.loadMoreMailbox
 import com.riangle.nimbra.model.mailboxOf
+import com.riangle.nimbra.model.barHasAccounts
 import com.riangle.nimbra.model.markAllRead
 import com.riangle.nimbra.model.moveListedAccount
 import com.riangle.nimbra.model.notifiedThreadShown
@@ -98,7 +99,7 @@ import com.riangle.nimbra.model.selectSplit
 import com.riangle.nimbra.model.setAccountSpace
 import com.riangle.nimbra.model.setAppearance
 import com.riangle.nimbra.model.setInboxFilter
-import com.riangle.nimbra.model.setInboxMergesAccounts
+import com.riangle.nimbra.model.setInboxFollowsMailboxes
 import com.riangle.nimbra.model.setShowsEveryAccount
 import com.riangle.nimbra.model.showEveryAccountsMailboxes
 import com.riangle.nimbra.model.showInboxOf
@@ -161,8 +162,8 @@ fun MainTabs(model: AppModel, state: AppState) {
     val spacesBar = rememberSpacesBarState()
     LaunchedEffect(showsBar) { if (!showsBar) spacesBar.fold() }
 
-    // The phone's Inbox is every account's, as the iPhone's is.
-    LaunchedEffect(Unit) { model.setInboxMergesAccounts(true) }
+    // The bar's round button chooses the account of both tabs, every one's to begin with.
+    LaunchedEffect(Unit) { model.setInboxFollowsMailboxes(true) }
     val swipes = threadSwipes(model, state)
     // The keyboard's Search (Ctrl+F) opens the open tab's.
     val keys = LocalMailKeys.current
@@ -375,8 +376,8 @@ fun MainTabs(model: AppModel, state: AppState) {
                 select(nav, AppTab.entries[index], tab, reselections)
             }
             val place = Modifier.navigationBarsPadding().padding(bottom = TabBarMeasures.bottomGap)
-            // Without Spaces (the first is made in Settings) the bar is the tabs and Compose alone.
-            if (state.spaces.isEmpty()) {
+            // One account and no Spaces: the bar is the tabs and Compose alone.
+            if (!state.barHasAccounts) {
                 TabBar(
                     items = tabs,
                     selected = tab.ordinal,

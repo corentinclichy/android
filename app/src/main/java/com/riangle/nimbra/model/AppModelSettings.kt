@@ -221,6 +221,12 @@ fun AppModel.setZeroLook(look: ZeroLook) {
     _state.update { it.copy(zeroLook = look) }
 }
 
+/** Settings › Appearance › Spaces button, kept on this phone: the bar moves it at once. */
+fun AppModel.setSpaceButtonSide(side: SpaceButtonSide) {
+    device.settings.spaceButtonSide = side
+    _state.update { it.copy(spaceButtonSide = side) }
+}
+
 /** Settings › Appearance › Account colors, kept on this phone. */
 fun AppModel.setAccountColors(on: Boolean) {
     device.settings.accountColors = on

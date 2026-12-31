@@ -99,4 +99,7 @@
     <string name="spaces_menu_badge_hide">Sayıdan gizle</string>
     <string name="spaces_menu_badge_show">Sayıda göster</string>
     <string name="settings_spaces_off_badge">Sayıda değil</string>
+    <string name="spaces_button_side">Alanlar düğmesi</string>
+    <string name="spaces_button_left">Sol</string>
+    <string name="spaces_button_right">Sağ</string>
 </resources>

@@ -133,4 +133,7 @@
     <string name="spaces_menu_badge_hide">Hide from badge</string>
     <string name="spaces_menu_badge_show">Show on badge</string>
     <string name="settings_spaces_off_badge">Not on badge</string>
+    <string name="spaces_button_side">Spaces button</string>
+    <string name="spaces_button_left">Left</string>
+    <string name="spaces_button_right">Right</string>
 </resources>

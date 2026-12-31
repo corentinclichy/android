@@ -99,4 +99,7 @@
     <string name="spaces_menu_badge_hide">Im Kennzeichen ausblenden</string>
     <string name="spaces_menu_badge_show">Im Kennzeichen zeigen</string>
     <string name="settings_spaces_off_badge">Nicht im Kennzeichen</string>
+    <string name="spaces_button_side">Bereiche-Taste</string>
+    <string name="spaces_button_left">Links</string>
+    <string name="spaces_button_right">Rechts</string>
 </resources>

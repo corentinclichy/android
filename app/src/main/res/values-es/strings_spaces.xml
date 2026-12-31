@@ -103,4 +103,7 @@
     <string name="spaces_menu_badge_hide">Ocultar del globo</string>
     <string name="spaces_menu_badge_show">Mostrar en el globo</string>
     <string name="settings_spaces_off_badge">Fuera del globo</string>
+    <string name="spaces_button_side">Botón de espacios</string>
+    <string name="spaces_button_left">Izquierda</string>
+    <string name="spaces_button_right">Derecha</string>
 </resources>

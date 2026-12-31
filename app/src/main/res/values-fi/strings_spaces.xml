@@ -99,4 +99,7 @@
     <string name="spaces_menu_badge_hide">Piilota merkistä</string>
     <string name="spaces_menu_badge_show">Näytä merkissä</string>
     <string name="settings_spaces_off_badge">Ei merkissä</string>
+    <string name="spaces_button_side">Tilat-painike</string>
+    <string name="spaces_button_left">Vasen</string>
+    <string name="spaces_button_right">Oikea</string>
 </resources>

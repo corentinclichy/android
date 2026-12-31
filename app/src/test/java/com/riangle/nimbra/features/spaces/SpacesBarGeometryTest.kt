@@ -55,7 +55,7 @@ class SpacesBarGeometryTest {
 
     @Test fun theHighlightPassesBetweenTwoSpaces() {
         val weights = listOf(0.5f, 0.5f, 0f)
-        val row = SpacesRow(List(3) { 100f }, bar.view, weights::get)
+        val row = SpacesRow(List(3) { 100f }, bar.view, weight = weights::get)
         near(72f, row.width(0))
         near(44f, row.width(2))
         val wash = bar.highlight(row, weights::get, 0f, 1f)
@@ -94,8 +94,12 @@ class SpacesBarGeometryTest {
         assertEquals(BarTarget.Space(2), bar.target(70f + 157f, 31f, row, 0f))
         assertEquals(BarTarget.Space(3), bar.target(70f + 157f, 31f, row, 48f))
         assertEquals(BarTarget.Add, bar.target(300f, 31f, row, 0f))
-        // Short of the row's end, past the last Space, it is the last one.
-        assertEquals(BarTarget.Space(1), bar.target(70f + 200f, 31f, row(2, highlighted = 1), 0f))
+        // "+" is right after the last Space, and past it is nothing.
+        val two = row(2, highlighted = 1)
+        near(156f, two.add)
+        assertEquals(BarTarget.Space(1), bar.target(70f + 150f, 31f, two, 0f))
+        assertEquals(BarTarget.Add, bar.target(70f + 170f, 31f, two, 0f))
+        assertEquals(BarTarget.Away, bar.target(70f + 210f, 31f, two, 0f))
         assertEquals(BarTarget.Space(0), bar.target(80f, -60f, row, 0f))
         assertEquals(BarTarget.Away, bar.target(80f, -71f, row, 0f))
     }
@@ -116,10 +120,40 @@ class SpacesBarGeometryTest {
         assertEquals(0f, bar.edgeSpeed(270f, scroll = 90f, maxScroll = 90f))
         assertEquals(0f, bar.edgeSpeed(170f, scroll = 20f, maxScroll = 90f))
         // A slide starts at that end, on the button.
-        assertTrue(bar.isAtEnd(297f))
-        assertTrue(!bar.isAtEnd(170f))
+        assertTrue(bar.isAtButton(297f))
+        assertTrue(!bar.isAtButton(170f))
         // On "+" it stays put.
         assertEquals(0f, bar.edgeSpeed(300f, scroll = 20f, maxScroll = 90f))
+    }
+
+    @Test fun onTheLeftTheTwoSidesSwapAndTheRowReadsTheSame() {
+        val left = SpacesBarGeometry(328f, leads = true)
+        assertEquals(BarPlace(0f, 62f), left.spaces(0f))
+        assertEquals(BarPlace(70f, 258f), left.tabs(0f))
+        assertEquals(BarPlace(0f, 258f), left.spaces(1f))
+        assertEquals(BarPlace(266f, 62f), left.tabs(1f))
+        assertTrue(left.isOnSpaces(31f, 0f))
+        assertTrue(!left.isOnSpaces(100f, 0f))
+        val row = row(2)
+        assertEquals(BarTarget.Space(0), left.target(20f, 31f, row, 0f))
+        assertEquals(BarTarget.Space(1), left.target(120f, 31f, row, 0f))
+        assertEquals(BarTarget.Add, left.target(170f, 31f, row, 0f))
+        // The finger starts on the first Space.
+        assertTrue(left.isAtButton(31f))
+        assertTrue(!left.isAtButton(150f))
+    }
+
+    @Test fun fiveSpacesAreAllInView() {
+        val phone = SpacesBarGeometry(362f)
+        for (count in 2..5) {
+            val widest = phone.named(count)
+            val row = SpacesRow(List(count) { widest }, phone.view) { if (it == 1) 1f else 0f }
+            assertEquals(0f, row.maxScroll)
+            // The name, while there is room for it.
+            assertEquals(count < 4, widest > SpacesBarMeasures.item)
+        }
+        // More of them scroll, with the name.
+        assertTrue(phone.named(6) > SpacesBarMeasures.leastNamed)
     }
 
     @Test fun tabsShareTheWidthEvenlyAndShowEveryNameOrNone() {

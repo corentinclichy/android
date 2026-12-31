@@ -95,4 +95,7 @@
     <string name="spaces_menu_badge_hide">배지에서 숨기기</string>
     <string name="spaces_menu_badge_show">배지에 표시</string>
     <string name="settings_spaces_off_badge">배지에서 제외됨</string>
+    <string name="spaces_button_side">스페이스 버튼</string>
+    <string name="spaces_button_left">왼쪽</string>
+    <string name="spaces_button_right">오른쪽</string>
 </resources>

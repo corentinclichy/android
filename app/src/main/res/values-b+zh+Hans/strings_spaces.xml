@@ -95,4 +95,7 @@
     <string name="spaces_menu_badge_hide">从标记中隐藏</string>
     <string name="spaces_menu_badge_show">在标记中显示</string>
     <string name="settings_spaces_off_badge">不计入标记</string>
+    <string name="spaces_button_side">空间按钮</string>
+    <string name="spaces_button_left">左侧</string>
+    <string name="spaces_button_right">右侧</string>
 </resources>

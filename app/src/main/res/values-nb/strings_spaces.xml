@@ -99,4 +99,7 @@
     <string name="spaces_menu_badge_hide">Skjul fra merket</string>
     <string name="spaces_menu_badge_show">Vis i merket</string>
     <string name="settings_spaces_off_badge">Ikke i merket</string>
+    <string name="spaces_button_side">Områdeknapp</string>
+    <string name="spaces_button_left">Venstre</string>
+    <string name="spaces_button_right">Høyre</string>
 </resources>

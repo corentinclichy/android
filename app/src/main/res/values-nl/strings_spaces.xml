@@ -99,4 +99,7 @@
     <string name="spaces_menu_badge_hide">Verbergen uit badge</string>
     <string name="spaces_menu_badge_show">Tonen in badge</string>
     <string name="settings_spaces_off_badge">Niet in badge</string>
+    <string name="spaces_button_side">Knop voor ruimtes</string>
+    <string name="spaces_button_left">Links</string>
+    <string name="spaces_button_right">Rechts</string>
 </resources>

@@ -103,4 +103,7 @@
     <string name="spaces_menu_badge_hide">Masquer de la pastille</string>
     <string name="spaces_menu_badge_show">Afficher dans la pastille</string>
     <string name="settings_spaces_off_badge">Hors de la pastille</string>
+    <string name="spaces_button_side">Bouton des espaces</string>
+    <string name="spaces_button_left">Gauche</string>
+    <string name="spaces_button_right">Droite</string>
 </resources>

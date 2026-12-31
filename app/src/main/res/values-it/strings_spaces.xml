@@ -103,4 +103,7 @@
     <string name="spaces_menu_badge_hide">Nascondi dal badge</string>
     <string name="spaces_menu_badge_show">Mostra nel badge</string>
     <string name="settings_spaces_off_badge">Fuori dal badge</string>
+    <string name="spaces_button_side">Pulsante Spazi</string>
+    <string name="spaces_button_left">Sinistra</string>
+    <string name="spaces_button_right">Destra</string>
 </resources>

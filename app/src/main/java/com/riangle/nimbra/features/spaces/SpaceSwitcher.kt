@@ -205,8 +205,8 @@ private fun OpenRow(
         key(space.id) { animateFloatAsState(if (index == highlighted) 1f else 0f, Highlight, label = "space") }
     }
     val weight: (Int) -> Float = { weights.getOrNull(it)?.value ?: 0f }
-    val row = SpacesRow(named, geometry.view, weight)
-    val settled = SpacesRow(named, geometry.view) { if (it == highlighted) 1f else 0f }
+    val row = SpacesRow(named, geometry.view, addAtEnd = true, weight)
+    val settled = SpacesRow(named, geometry.view, addAtEnd = true) { if (it == highlighted) 1f else 0f }
     LaunchedEffect(shown, spaces.size, geometry) {
         val goal = (settled.centered(shown) * density).roundToInt()
         if (goal != scroll.value) scroll.animateScrollTo(goal)

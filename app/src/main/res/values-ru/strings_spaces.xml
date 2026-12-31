@@ -107,4 +107,7 @@
     <string name="spaces_menu_badge_hide">Скрыть с наклейки</string>
     <string name="spaces_menu_badge_show">Показывать на наклейке</string>
     <string name="settings_spaces_off_badge">Не на наклейке</string>
+    <string name="spaces_button_side">Кнопка пространств</string>
+    <string name="spaces_button_left">Слева</string>
+    <string name="spaces_button_right">Справа</string>
 </resources>

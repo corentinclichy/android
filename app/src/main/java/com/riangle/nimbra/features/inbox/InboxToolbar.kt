@@ -39,13 +39,16 @@ import com.riangle.nimbra.design.NavTitle
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.features.spaces.shownAccountName
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.InboxFilter
 import com.riangle.nimbra.model.MailDate
+import com.riangle.nimbra.model.barHasAccounts
 
 /**
  * The Inbox's top bar (02 · Inbox), as iOS's InboxToolbar: the account on the left (its
- * menu picks All inboxes or an account), "Inbox" over today's date in the middle (OFFLINE,
+ * menu picks All inboxes or an account; Settings instead where the phone's bar chooses the
+ * account, whose name is then under the title), "Inbox" over today's date in the middle (OFFLINE,
  * in amber, while offline), Search and More (All or Unread, Select, Mark all as read) on the
  * right. [onSelect] starts selecting in the list, where it can.
  */
@@ -66,11 +69,19 @@ fun InboxToolbar(
     ChromeRow(
         modifier = modifier,
         titleLeads = titleLeads,
-        leading = { AccountMenu(state, onShowInbox, onAddAccount, onSettings) },
+        leading = {
+            if (state.barHasAccounts && onSettings != null) {
+                GlassIconButton(NimbraIcon.Settings, stringResource(R.string.settings), onSettings)
+            } else {
+                AccountMenu(state, onShowInbox, onAddAccount, onSettings)
+            }
+        },
         title = {
             val connection = connectionOverline(state)
             if (connection != null) {
                 NavTitle(stringResource(R.string.inbox), subtitle = connection, subtitleColor = colors.accentAmber)
+            } else if (state.barHasAccounts) {
+                NavTitle(stringResource(R.string.inbox), subtitle = shownAccountName(state))
             } else {
                 NavTitle(stringResource(R.string.inbox), subtitle = MailDate.today())
             }

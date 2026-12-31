@@ -124,6 +124,11 @@ data class AppState(
      * iPhone's is); otherwise the account picked.
      */
     val inboxMergesAccounts: Boolean = false,
+    /**
+     * The Inbox shows what the mailboxes do, one account or all of them ([showAccount]): the
+     * phone's, set by its layout (AppModelShownAccount).
+     */
+    val inboxFollowsMailboxes: Boolean = false,
     /** The Inbox lists every thread, or only the unread ones (02 · Inbox · Unread). */
     val inboxFilter: InboxFilter = InboxFilter.All,
     /** The app's appearance: the system's, or always light or dark. */
@@ -221,6 +226,8 @@ data class AppState(
     val inboxType: InboxType = InboxType.Standard,
     /** Settings › Appearance › Inbox Zero: the sun and the moon, or Classic's headline. */
     val zeroLook: ZeroLook = ZeroLook.SunAndMoon,
+    /** Settings › Appearance › Spaces button: the side of the bar its round button is on. */
+    val spaceButtonSide: SpaceButtonSide = SpaceButtonSide.Right,
     /** Settings › Appearance › Account colors: rows of a list of several accounts wear their account's colour. */
     val accountColors: Boolean = false,
     /** 08 · Settings is up (the account menu or Mailboxes opened it), and where it opened. */
@@ -293,7 +300,7 @@ data class AppState(
         accountId != null && mailboxes[accountId]?.any { it.section == MailboxSection.SPLIT } == true
 
     /** The Inbox tab lists every account's inbox merged, with more than one account in the Space shown. */
-    val isInboxMerged: Boolean get() = inboxMergesAccounts && spaceAccounts.size > 1
+    val isInboxMerged: Boolean get() = (if (inboxFollowsMailboxes) showsEveryAccount else inboxMergesAccounts) && spaceAccounts.size > 1
 
     /**
      * Whether the Inbox tab has the split inbox's chips: the account's, or merged, any
@@ -369,6 +376,7 @@ class AppModel(
             inboxType = device.settings.inboxType,
             zeroLook = device.settings.zeroLook,
             accountColors = device.settings.accountColors,
+            spaceButtonSide = device.settings.spaceButtonSide,
             settings = SettingsState(usageCounts = device.settings.usageCounts),
         ),
     )
@@ -521,6 +529,8 @@ class AppModel(
     internal val filesAsking = mutableMapOf<String, Job>()
     /** The launch put the last place back (AppModelPlace): from then on, changes are kept. */
     internal var isPlaceRestored = false
+    /** The phone's bar chose the account shown once this run (AppModelShownAccount). */
+    internal var hasFollowedMailboxes = false
     /**
      * Bumped each time the Space shown or its accounts change (`reloadAccounts`): an
      * every-account load started before keeps nothing it brings, so one Space's All inboxes

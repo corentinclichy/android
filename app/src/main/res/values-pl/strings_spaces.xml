@@ -107,4 +107,7 @@
     <string name="spaces_menu_badge_hide">Ukryj z plakietki</string>
     <string name="spaces_menu_badge_show">Pokaż na plakietce</string>
     <string name="settings_spaces_off_badge">Poza plakietką</string>
+    <string name="spaces_button_side">Przycisk przestrzeni</string>
+    <string name="spaces_button_left">Po lewej</string>
+    <string name="spaces_button_right">Po prawej</string>
 </resources>

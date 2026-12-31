@@ -99,4 +99,7 @@
     <string name="spaces_menu_badge_hide">Fshih nga numëruesi</string>
     <string name="spaces_menu_badge_show">Shfaq në numërues</string>
     <string name="settings_spaces_off_badge">Jashtë numëruesit</string>
+    <string name="spaces_button_side">Butoni i hapësirave</string>
+    <string name="spaces_button_left">Majtas</string>
+    <string name="spaces_button_right">Djathtas</string>
 </resources>

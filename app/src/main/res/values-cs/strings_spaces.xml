@@ -107,4 +107,7 @@
     <string name="spaces_menu_badge_hide">Skrýt z odznaku</string>
     <string name="spaces_menu_badge_show">Zobrazit v odznaku</string>
     <string name="settings_spaces_off_badge">Mimo odznak</string>
+    <string name="spaces_button_side">Tlačítko prostorů</string>
+    <string name="spaces_button_left">Vlevo</string>
+    <string name="spaces_button_right">Vpravo</string>
 </resources>
