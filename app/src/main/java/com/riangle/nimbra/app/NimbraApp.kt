@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -44,6 +43,7 @@ import com.riangle.nimbra.design.LocalSenderPictures
 import com.riangle.nimbra.design.LocalSubjectOwnLine
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.SheetHandle
 import com.riangle.nimbra.design.engineColor
 import com.riangle.nimbra.design.text
 import com.riangle.nimbra.engine.MailError
@@ -253,10 +253,7 @@ private fun AddAccount(model: AppModel, start: AddAccountStart, isSigningIn: Boo
     ) {
         Box(Modifier.fillMaxSize().statusBarsPadding()) {
             AddAccountSheet(model, start, isSigningIn, close)
-            BottomSheetDefaults.DragHandle(
-                Modifier.align(Alignment.TopCenter).offset(y = (-16).dp),
-                color = NimbraTheme.colors.textFaint,
-            )
+            SheetHandle(close, Modifier.align(Alignment.TopCenter).offset(y = (-16).dp))
         }
     }
 }
