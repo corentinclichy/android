@@ -240,7 +240,7 @@ private suspend fun AppModel.readFilesAhead(missing: List<ThreadKey>, epoch: Int
 
 /** The drafts of the accounts, newest first, as listed or as the phone keeps them. Disk. */
 private suspend fun AppModel.hubDrafts(accounts: List<String>): List<ThreadRow> =
-    accounts.flatMap { listed(Mailbox.Drafts, it) }.sortedByDescending { it.timestampMs }.take(HUB_DRAFTS)
+    accounts.flatMap { listed(Mailbox.Drafts, it) }.distinctBy { it.key }.sortedByDescending { it.timestampMs }.take(HUB_DRAFTS)
 
 // Mail read last
 

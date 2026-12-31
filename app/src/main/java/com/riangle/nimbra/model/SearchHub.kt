@@ -49,7 +49,8 @@ data class FoundFile(
     val from: Person,
     val timestampMs: Long,
 ) {
-    val id: String get() = listOf(thread.accountId, attachment.messageId, attachment.attachmentId, attachment.name).joinToString("\u001F")
+    /** With its thread: a copy of one message can be in two. */
+    val id: String get() = listOf(thread.accountId, thread.threadId, attachment.messageId, attachment.attachmentId, attachment.name).joinToString("\u001F")
 
     /**
      * Its name without the extension, which its badge says; its mail's subject for one named

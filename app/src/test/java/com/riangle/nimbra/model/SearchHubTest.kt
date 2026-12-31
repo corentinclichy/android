@@ -43,6 +43,18 @@ class SearchHubTest {
         assertTrue(model.hub("i1").files.isEmpty())
     }
 
+    /** Search's lists know each file by its id: the same twice closes the app. */
+    @Test fun oneMessageInTwoThreadsHasAFileInEach() = runTest {
+        val (model, engine) = started()
+        val copy = thread("copy", 100, "Plan.pdf" to "application/pdf")
+        engine.kept["a"] = copy
+        engine.kept["b"] = copy
+        model.list(inbox, files("a"), files("b"))
+        val hub = model.hub("g1")
+        assertEquals(2, hub.files.size)
+        assertEquals(2, hub.files.map { it.id }.toSet().size)
+    }
+
     @Test fun aFewThreadsWithFilesNotKeptAreReadAheadAndNotMarkedRead() = runTest {
         val (model, engine) = started()
         model.list(inbox, *(0..8).map { files("t$it") }.toTypedArray())
