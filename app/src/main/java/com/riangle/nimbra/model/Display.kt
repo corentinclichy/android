@@ -3,9 +3,11 @@ package com.riangle.nimbra.model
 import com.riangle.nimbra.core.Account
 import java.time.Instant
 import java.time.LocalDate
+import java.time.Month
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -61,6 +63,13 @@ object MailDate {
     fun today(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
         DateTimeFormatter.ofPattern(skeleton("EEEEMMMd", locale), locale).format(now.atZone(zone))
 
+    /** A month on its own, over the mail that came in it ("November"). */
+    fun month(month: Month, locale: Locale = Locale.getDefault()): String = month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+
+    /** A year on its own, over the mail that came in it ("2025", "2025年"). */
+    fun year(year: Int, locale: Locale = Locale.getDefault()): String =
+        DateTimeFormatter.ofPattern(skeleton("y", locale), locale).format(LocalDate.of(year, 1, 1))
+
     /** When a snoozed thread or reminder comes back: the time today, else the weekday and time ("Fri 8:00 AM"). */
     fun wake(timestampMs: Long, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String {
         val date = Instant.ofEpochMilli(timestampMs).atZone(zone)
@@ -90,7 +99,7 @@ object MailDate {
         return DateTimeFormatter.ofPattern(skeleton("EEEEMMMdy", locale), locale).format(date) + ", " + time
     }
 
-    /** Whether the message came today, for the TODAY and EARLIER sections. */
+    /** Whether the message came today. */
     fun isToday(timestampMs: Long, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): Boolean =
         Instant.ofEpochMilli(timestampMs).atZone(zone).toLocalDate() == LocalDate.ofInstant(now, zone)
 
@@ -102,6 +111,7 @@ object MailDate {
                 "EEEMMMd" -> "EEE, MMM d"
                 "EEEMMMdy" -> "EEE, MMM d, y"
                 "EEEEMMMdy" -> "EEEE, MMM d, y"
+                "y" -> "y"
                 else -> "d MMM"
             }
 }

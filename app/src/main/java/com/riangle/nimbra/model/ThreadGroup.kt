@@ -4,6 +4,7 @@ import com.riangle.nimbra.core.ThreadRow
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.Month
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
@@ -11,15 +12,35 @@ import java.util.Locale
 
 /**
  * Threads under an overline in a mailbox's list, as the 11 frames group them (iOS:
- * ThreadGroup.swift): TODAY and EARLIER in an inbox; THIS WEEK, THIS MONTH and EARLIER in
- * the other mailboxes; and by when they come back (TODAY, TOMORROW, THIS WEEK, NEXT WEEK,
- * LATER) in Snoozed and Reminders. The screen words each [Title].
+ * ThreadGroup.swift): by how long ago they came, as the Mac groups them (TODAY, YESTERDAY,
+ * THIS WEEK, LAST WEEK, then NOVEMBER and 2025), and by when they come back (TODAY, TOMORROW,
+ * THIS WEEK, NEXT WEEK, LATER) in Snoozed and Reminders. The screen words each [Title].
  */
 data class ThreadGroup(val title: Title, val threads: List<ThreadRow>) {
-    enum class Title { Today, Tomorrow, ThisWeek, NextWeek, ThisMonth, Earlier, Later }
+    sealed interface Title {
+        data object Today : Title
+        data object Yesterday : Title
+        data object Tomorrow : Title
+        data object ThisWeek : Title
+        data object LastWeek : Title
+        data object NextWeek : Title
+        data object Later : Title
+
+        /** A month of this year. */
+        data class InMonth(val month: Month) : Title
+
+        /** An earlier year. */
+        data class InYear(val year: Int) : Title
+    }
 
     /** How a list groups its threads. */
-    enum class Kind { Inbox, Past, Upcoming }
+    enum class Kind {
+        /** By how long ago each came: today, yesterday, this week, last week, a month of this year, an earlier year. */
+        Past,
+
+        /** By when each comes back: today, tomorrow, this week, next week, later. */
+        Upcoming,
+    }
 
     companion object {
         /** The threads in order, under their overlines; [date] is when each is placed. */
@@ -41,20 +62,21 @@ data class ThreadGroup(val title: Title, val threads: List<ThreadRow>) {
         /**
          * The Inbox's threads as it lists them: with Starred first on (Settings › Appearance)
          * and a thread starred, the starred ones above the rest without groups, as the Mac
-         * does; otherwise TODAY and EARLIER alone.
+         * does; otherwise the groups alone.
          */
         fun inbox(
             threads: List<ThreadRow>,
             starredFirst: Boolean,
             now: Instant = Instant.now(),
             zone: ZoneId = ZoneId.systemDefault(),
+            locale: Locale = Locale.getDefault(),
         ): InboxLayout {
             if (!starredFirst || threads.none { it.starred }) {
-                return InboxLayout(starred = null, groups = group(threads, Kind.Inbox, now = now, zone = zone))
+                return InboxLayout(starred = null, groups = group(threads, Kind.Past, now = now, zone = zone, locale = locale))
             }
             return InboxLayout(
                 starred = threads.filter { it.starred },
-                groups = group(threads.filter { !it.starred }, Kind.Inbox, now = now, zone = zone),
+                groups = group(threads.filter { !it.starred }, Kind.Past, now = now, zone = zone, locale = locale),
             )
         }
 
@@ -65,11 +87,14 @@ data class ThreadGroup(val title: Title, val threads: List<ThreadRow>) {
             fun weekStart(date: LocalDate) = date.with(TemporalAdjusters.previousOrSame(firstDay))
             val sameWeek = weekStart(day) == weekStart(today)
             return when (kind) {
-                Kind.Inbox -> if (day == today) Title.Today else Title.Earlier
                 Kind.Past -> when {
+                    // Or ahead: a sender's clock running fast.
+                    day >= today -> Title.Today
+                    day == today.minusDays(1) -> Title.Yesterday
                     sameWeek -> Title.ThisWeek
-                    day.year == today.year && day.month == today.month -> Title.ThisMonth
-                    else -> Title.Earlier
+                    weekStart(day) == weekStart(today).minusWeeks(1) -> Title.LastWeek
+                    day.year == today.year -> Title.InMonth(day.month)
+                    else -> Title.InYear(day.year)
                 }
                 Kind.Upcoming -> when {
                     day == today -> Title.Today

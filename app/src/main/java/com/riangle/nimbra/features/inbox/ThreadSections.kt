@@ -1,11 +1,11 @@
 package com.riangle.nimbra.features.inbox
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,12 +27,12 @@ import com.riangle.nimbra.design.engineColor
 import com.riangle.nimbra.features.mailboxes.RowMenuItem
 import com.riangle.nimbra.features.mailboxes.ThreadRowMenu
 import com.riangle.nimbra.features.selection.RowSelecting
+import com.riangle.nimbra.model.MailDate
 import com.riangle.nimbra.model.ThreadGroup
 import com.riangle.nimbra.model.ThreadKey
 
 /**
- * Threads under their overlines (TODAY and EARLIER in an inbox, and as [groups] has them in
- * the other mailboxes), each row opening its thread. With [starred] (the Inbox with Starred
+ * Threads under their overlines (TODAY, YESTERDAY and so on, as [groups] has them), each row opening its thread. With [starred] (the Inbox with Starred
  * first), those under STARRED above the groups, which go under EVERYTHING ELSE. [labels]
  * names a row's own labels ([labelColors] gives a label's colour by its name and account),
  * [pill] and [time] are what a list puts on its rows instead. With
@@ -127,10 +127,10 @@ fun LazyListScope.threadSections(
     }
 
     if (starred != null) {
-        item(key = "header-starred", contentType = "header") { SectionHeaderRow(R.string.group_starred) }
+        item(key = "header-starred", contentType = "header") { SectionHeaderRow(stringResource(R.string.group_starred)) }
         rows(starred)
         if (groups.isNotEmpty()) {
-            item(key = "header-everything-else", contentType = "header") { SectionHeaderRow(R.string.group_everything_else) }
+            item(key = "header-everything-else", contentType = "header") { SectionHeaderRow(stringResource(R.string.group_everything_else)) }
         }
     }
     for (group in groups) {
@@ -163,17 +163,21 @@ internal fun rowActions(items: List<RowMenuItem>, swipes: List<SwipeAction>): Li
 }
 
 @Composable
-internal fun SectionHeaderRow(@StringRes title: Int) {
-    SectionHeader(stringResource(title), Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 6.dp))
+internal fun SectionHeaderRow(title: String) {
+    SectionHeader(title, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 6.dp))
 }
 
 /** The overline's words. */
-fun ThreadGroup.Title.text(): Int = when (this) {
-    ThreadGroup.Title.Today -> R.string.group_today
-    ThreadGroup.Title.Tomorrow -> R.string.group_tomorrow
-    ThreadGroup.Title.ThisWeek -> R.string.group_this_week
-    ThreadGroup.Title.NextWeek -> R.string.group_next_week
-    ThreadGroup.Title.ThisMonth -> R.string.group_this_month
-    ThreadGroup.Title.Earlier -> R.string.group_earlier
-    ThreadGroup.Title.Later -> R.string.group_later
+@Composable
+@ReadOnlyComposable
+fun ThreadGroup.Title.text(): String = when (this) {
+    ThreadGroup.Title.Today -> stringResource(R.string.group_today)
+    ThreadGroup.Title.Yesterday -> stringResource(R.string.group_yesterday)
+    ThreadGroup.Title.Tomorrow -> stringResource(R.string.group_tomorrow)
+    ThreadGroup.Title.ThisWeek -> stringResource(R.string.group_this_week)
+    ThreadGroup.Title.LastWeek -> stringResource(R.string.group_last_week)
+    ThreadGroup.Title.NextWeek -> stringResource(R.string.group_next_week)
+    ThreadGroup.Title.Later -> stringResource(R.string.group_later)
+    is ThreadGroup.Title.InMonth -> MailDate.month(month)
+    is ThreadGroup.Title.InYear -> MailDate.year(year)
 }
