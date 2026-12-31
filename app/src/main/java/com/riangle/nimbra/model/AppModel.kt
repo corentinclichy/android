@@ -363,7 +363,7 @@ class AppModel(
     internal val upkeep: Upkeep = Upkeep(),
     /** What Settings keeps on the phone, its contacts and its image decoders. */
     internal val device: Device = Device(),
-    /** Where closed messages that could not be saved are kept; null keeps none (the demo, most tests). */
+    /** Where messages not saved yet are kept, closed or being written; null keeps none (the demo, most tests). */
     internal val heldDraftStore: HeldDraftStore? = null,
 ) : ViewModel() {
     internal val _state = MutableStateFlow(
@@ -453,6 +453,8 @@ class AppModel(
     internal val readingScheduled = mutableSetOf<ScheduledKey>()
     /** Closed composers kept until they can be saved (AppModelHeldDrafts); on disk too. */
     internal val heldDrafts = mutableListOf<Composer>()
+    /** Those an earlier run was still writing, until one is offered ([offerKept]). */
+    internal val keptOpen = mutableListOf<Composer>()
     /** What earlier runs kept of them was read. */
     internal var areHeldDraftsRestored = false
     /**

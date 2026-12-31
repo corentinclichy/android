@@ -18,6 +18,7 @@ import com.riangle.nimbra.core.SignatureInfo
 import com.riangle.nimbra.engine.EngineFunctions
 import com.riangle.nimbra.engine.MailError
 import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.Deferred
 
 /**
  * A message being written: new, an answer, a saved draft or a `mailto:` link. Held by
@@ -196,6 +197,12 @@ class Composer(kind: Kind, from: String, internal val functions: EngineFunctions
     internal var hasComeBack = false
     /** Names it among the messages kept on disk until they are saved ([HeldDraftStore]). */
     internal var heldAs: String? = null
+    /** The edits and the time of what was last written there, and that writing: one at a time, in order ([startKeeping]). */
+    internal var keptEdits: Int? = null
+    internal var keptAt: Long? = null
+    internal var keeping: Deferred<Boolean>? = null
+    /** A toast offers to open it ([offerKept]), until it is shown some other way. */
+    internal var isOffered = false
 
     /** Edits since it opened, and the last that was saved. */
     var edits by mutableIntStateOf(0)

@@ -19,12 +19,13 @@ val AppState.newestUndoToast: Toast? get() = windowToasts.firstOrNull { it.hasUn
  * Shows [toast], replacing the one up, or over it while that one can still take a message back
  * (`heldSendToasts`), with [undo] as its action when given; it goes after
  * its duration unless another took its place. [cancel] adds Cancel before it, which leaves
- * the toast up (an action on many conversations stopping).
+ * the toast up (an action on many conversations stopping). With [open], its action is Open
+ * instead of Undo.
  */
-fun AppModel.show(toast: Toast, cancel: (suspend () -> Unit)? = null, undo: (suspend () -> Unit)? = null) {
+fun AppModel.show(toast: Toast, cancel: (suspend () -> Unit)? = null, open: (suspend () -> Unit)? = null, undo: (suspend () -> Unit)? = null) {
     // Away from the front: kept, without its Undo, for when the app is back (`enteredForeground`).
     if (inBackground) {
-        heldToast = toast.copy(undo = null, undoSend = null, countdown = null, cancel = null, progress = null)
+        heldToast = toast.copy(undo = null, open = null, undoSend = null, countdown = null, cancel = null, progress = null)
         return
     }
     toastUndos.clear()
@@ -33,6 +34,11 @@ fun AppModel.show(toast: Toast, cancel: (suspend () -> Unit)? = null, undo: (sus
         val id = undoIds.incrementAndGet()
         toastUndos[id] = undo
         shown = shown.copy(undo = id)
+    }
+    if (open != null) {
+        val id = undoIds.incrementAndGet()
+        toastUndos[id] = open
+        shown = shown.copy(open = id)
     }
     if (cancel != null) {
         val id = undoIds.incrementAndGet()
@@ -51,15 +57,15 @@ fun AppModel.show(toast: Toast, cancel: (suspend () -> Unit)? = null, undo: (sus
 }
 
 /**
- * Undo, from [toast] (the Undo key: the newest that has one): the toast goes, and what it offered
- * runs (Undo send takes the message back).
+ * Undo or Open, from [toast] (the Undo key: the newest that has Undo): the toast goes, and what it
+ * offered runs (Undo send takes the message back).
  */
 fun AppModel.undoToast(toast: Toast? = _state.value.newestUndoToast) {
     toast?.undoSend?.let { item ->
         work.launch { undoSend(item) }
         return
     }
-    val id = toast?.undo ?: return
+    val id = toast?.undo ?: toast?.open ?: return
     val undo = toastUndos.remove(id) ?: return
     dismissToast()
     work.launch { undo() }

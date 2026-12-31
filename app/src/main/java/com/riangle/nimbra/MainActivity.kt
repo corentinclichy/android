@@ -355,7 +355,8 @@ class MainActivity : ComponentActivity() {
                     } else {
                         Device.live(context)
                     },
-                    heldDraftStore = if (demo) null else HeldDraftStore.live(context),
+                    // `--ez keepDrafts true`: the demo keeps what is being written, as the app does.
+                    heldDraftStore = if (demo && !intent.getBooleanExtra(KEEP_DRAFTS, false)) null else HeldDraftStore.live(context, demo),
                 )
             }
         }
@@ -376,6 +377,9 @@ class MainActivity : ComponentActivity() {
 
         /** `--ez offline true`: the sample engine is offline (debug builds). */
         const val OFFLINE = "offline"
+
+        /** `--ez keepDrafts true` (with `--ez offline true`): a message being written is kept when Nimbra is closed (debug builds). */
+        const val KEEP_DRAFTS = "keepDrafts"
 
         /** `--ez firstSync true`: the sample inboxes start with nothing kept, and their first listing takes 8 s (debug builds). */
         const val FIRST_SYNC = "firstSync"
