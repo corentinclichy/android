@@ -220,6 +220,8 @@ fun ThreadScreen(
     // A tapped web link, waiting for the person to open it, and its whole address.
     var link by remember { mutableStateOf<LinkConfirmation?>(null) }
     var fullLink by remember { mutableStateOf<String?>(null) }
+    // A tapped phone number, waiting for the person to call or write to it.
+    var phone by remember { mutableStateOf<PhoneLink?>(null) }
     val accessibility = LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE
     val availableHeight = LocalConfiguration.current.screenHeightDp.toFloat()
     var unsubscribePage by remember { mutableStateOf<String?>(null) }
@@ -283,6 +285,10 @@ fun ThreadScreen(
     fun follow(url: String) {
         if (isNimbraLink(url)) {
             model.openMessageLink(url)
+            return
+        }
+        PhoneLink.of(url)?.let {
+            phone = it
             return
         }
         if (!MailNavigation.leavesApp(url)) return
@@ -472,6 +478,7 @@ fun ThreadScreen(
             dismiss = { link = null },
         )
     }
+    phone?.let { number -> PhoneSheet(number) { phone = null } }
     adding?.let { pending ->
         AddToCalendarSheet(
             pending.invite,

@@ -135,4 +135,7 @@
     </plurals>
     <string name="reply_all_count">全部回复 (%d)</string>
     <string name="reply_options">回复，选项</string>
+    <string name="call_number">呼叫 %s</string>
+    <string name="message_number">发信息至 %s</string>
+    <string name="copy_number">拷贝号码</string>
 </resources>

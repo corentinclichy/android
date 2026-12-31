@@ -145,4 +145,7 @@
     </plurals>
     <string name="reply_all_count">Allen antworten (%d)</string>
     <string name="reply_options">Antworten, Optionen</string>
+    <string name="call_number">%s anrufen</string>
+    <string name="message_number">Nachricht an %s</string>
+    <string name="copy_number">Nummer kopieren</string>
 </resources>

@@ -165,4 +165,7 @@
     </plurals>
     <string name="reply_all_count">Відповісти всім (%d)</string>
     <string name="reply_options">Відповісти, варіанти</string>
+    <string name="call_number">Зателефонувати: %s</string>
+    <string name="message_number">Написати: %s</string>
+    <string name="copy_number">Скопіювати номер</string>
 </resources>
