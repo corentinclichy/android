@@ -210,7 +210,7 @@ fun MailboxListScreen(
                         )
                         if (listing?.nextPage != null) {
                             item(key = "more") {
-                                ListEnd(key, listing, entries.size, state.groupsBySender, list, onLoadMore, Modifier.padding(vertical = 16.dp))
+                                ListEnd(key, listing, entries.size, state.groupsBySender, list, state.isOffline, onLoadMore, Modifier.padding(vertical = 16.dp))
                             }
                         }
                     }
