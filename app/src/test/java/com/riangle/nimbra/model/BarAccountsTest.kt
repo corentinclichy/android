@@ -5,6 +5,7 @@ import com.riangle.nimbra.engine.EngineHost
 import com.riangle.nimbra.engine.OAuthConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -47,6 +48,19 @@ class BarAccountsTest {
         app.showAccount(null)
         assertEquals(0, app.state.value.accountStop)
         assertEquals(ListingKey.every(Mailbox.Inbox), app.state.value.inboxKey)
+    }
+
+    /** Every account's mail from the first frame: no one account's flashes by before it. */
+    @Test fun aPhoneOpensOnEveryAccount() = runTest {
+        val app = model(FakeEngine(listOf(Fixture.gmail, Fixture.imap)), this)
+        val shown = mutableListOf<ListingKey?>()
+        val watching = TestScope(UnconfinedTestDispatcher(testScheduler)).launch {
+            app.state.collect { if (it.phase == Phase.SignedIn) shown += it.inboxKey }
+        }
+        app.opensOnPhone = true
+        app.start()
+        watching.cancel()
+        assertEquals(setOf(ListingKey.every(Mailbox.Inbox)), shown.toSet())
     }
 
     @Test fun oneAccountHasNothingToGoBetween() = runTest {

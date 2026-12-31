@@ -531,6 +531,8 @@ class AppModel(
     internal var isPlaceRestored = false
     /** The phone's bar chose the account shown once this run (AppModelShownAccount). */
     internal var hasFollowedMailboxes = false
+    /** The window is a phone's as the app opens: the inbox is every account's from its first frame ([start]). */
+    internal var opensOnPhone = false
     /**
      * Bumped each time the Space shown or its accounts change (`reloadAccounts`): an
      * every-account load started before keeps nothing it brings, so one Space's All inboxes
@@ -588,6 +590,7 @@ class AppModel(
             loadPreferences()
             loadTemplates()
             val signedIn = _state.value.allAccounts.isNotEmpty()
+            if (opensOnPhone) setInboxFollowsMailboxes(true)
             _state.update { it.copy(phase = if (signedIn) Phase.SignedIn else Phase.Welcome) }
             // Gmail's Send mail as addresses and JMAP identities, for From, while the inbox comes up.
             work.launch { refreshListedAliases() }
