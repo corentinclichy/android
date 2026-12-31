@@ -68,6 +68,7 @@ What changes in the Android app. The format follows [Keep a Changelog](https://k
 - **Anonymous usage counts**, as on the Mac and iOS: each time Nimbra opens, a release build sends one count to PostHog (EU) with the app version, `os: android` and the Android version, and whether it is the first open today. No ID that lasts, no address, nothing about your accounts or mail; never from debug builds. The README's Telemetry section shows the whole event.
 
 ### Fixed
+- **A tap anywhere in the message starts writing.** Only its first line took the tap; the empty space under it, and under the signature, did nothing. It now puts the cursor at the end of what is written. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **A reply is ready to type in.** Reply and Reply all open with the cursor in the message and the keyboard up, without another tap. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **A suggested address is always the one shown.** A sender can put someone else's address where their name goes, and typing that address in To, Cc or Bcc then suggested the sender under it, so a message could go to the wrong person. Such a name is no longer shown or searched, also for people Nimbra already knows (core 0.1.146). Thanks, [kurrat](https://github.com/kurrat).
 - **An edited scheduled message still goes, as you last wrote it.** On IMAP and JMAP accounts, changing a Send later message could keep it from ever being sent. It now keeps its time as it saves, and on every account it doesn't go while you are writing it.

@@ -247,6 +247,13 @@ class ComposeEditorModel {
         run("nimbra.focus()") { showKeyboard(view) }
     }
 
+    /** The empty part of the page was tapped: the cursor goes to the end of the message, with the keyboard. */
+    private fun typeAtEnd() {
+        val view = webView ?: return
+        view.requestFocus()
+        run("nimbra.focusAtEnd()") { showKeyboard(view) }
+    }
+
     private fun showKeyboard(view: WebView) {
         view.post { view.context.getSystemService(InputMethodManager::class.java).showSoftInput(view, 0) }
     }
@@ -315,6 +322,7 @@ class ComposeEditorModel {
                 val y = message.optDouble("y", 0.0).toFloat()
                 signatureMenu(Rect(x, y, x + message.optDouble("w", 0.0).toFloat(), y + message.optDouble("h", 0.0).toFloat()))
             }
+            "tapped" -> typeAtEnd()
             "focus" -> focused()
         }
     }
