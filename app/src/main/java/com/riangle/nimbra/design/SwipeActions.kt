@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,9 +53,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -400,7 +405,15 @@ private fun SwipeButton(action: SwipeAction, width: Float, stretch: Float, isLea
         ) {
             Icon(action.icon, size = 20.dp, tint = colors.onAccent, modifier = Modifier.scale(0.5f + 0.5f * grown))
             if (labelShown > 0f) {
-                Text(action.title, style = NimbraTextStyle.Caption.style, color = colors.onAccent, maxLines = 1, softWrap = false, modifier = Modifier.alpha(labelShown))
+                // Smaller rather than cut, in large text or a long word.
+                BasicText(
+                    action.title,
+                    style = NimbraTextStyle.Caption.style.copy(color = colors.onAccent, textAlign = TextAlign.Center),
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = NimbraTextStyle.Caption.style.fontSize, stepSize = 0.5.sp),
+                    modifier = Modifier.requiredWidth((SwipeMetrics.BUTTON_WIDTH - 12).dp).alpha(labelShown),
+                )
             }
         }
         // Stretched: side by side, by the content.

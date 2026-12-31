@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -22,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -162,17 +162,27 @@ fun ChromeRow(
         }
         return
     }
-    Box(
-        modifier.fillMaxWidth().heightIn(min = FloatingChrome.itemSize).padding(horizontal = FloatingChrome.margin),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FloatingChrome.itemGap)) {
-            leading()
-            Spacer(Modifier.weight(1f))
-            trailing()
-        }
-        Box(Modifier.padding(horizontal = FloatingChrome.itemSize * 2 + FloatingChrome.itemGap + FloatingChrome.titleGap)) {
-            title()
+    // The title stays in the middle, as wide as the buttons beside it leave.
+    Layout(
+        content = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FloatingChrome.itemGap)) { leading() }
+            Box { title() }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FloatingChrome.itemGap)) { trailing() }
+        },
+        modifier = modifier.fillMaxWidth().heightIn(min = FloatingChrome.itemSize).padding(horizontal = FloatingChrome.margin),
+    ) { (first, middle, last), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val width = constraints.maxWidth
+        val before = first.measure(loose)
+        val after = last.measure(loose)
+        val beside = maxOf(before.width, after.width)
+        val taken = if (beside == 0) 0 else (beside + FloatingChrome.titleGap.roundToPx()) * 2
+        val words = middle.measure(loose.copy(maxWidth = (width - taken).coerceAtLeast(0)))
+        val height = maxOf(before.height, after.height, words.height, constraints.minHeight)
+        layout(width, height) {
+            before.placeRelative(0, (height - before.height) / 2)
+            words.placeRelative((width - words.width) / 2, (height - words.height) / 2)
+            after.placeRelative(width - after.width, (height - after.height) / 2)
         }
     }
 }
