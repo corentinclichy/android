@@ -232,7 +232,7 @@ data class AppState(
     /** Settings › Appearance › Inbox Zero: the sun and the moon, or Classic's headline. */
     val zeroLook: ZeroLook = ZeroLook.SunAndMoon,
     /** Settings › Appearance › Account colors: rows of a list of several accounts wear their account's colour. */
-    val accountColors: Boolean = false,
+    val accountNames: Boolean = true,
     /** 08 · Settings is up (the account menu or Mailboxes opened it), and where it opened. */
     val showsSettings: Boolean = false,
     val settingsOpening: SettingsOpening = SettingsOpening.Home,
@@ -378,7 +378,7 @@ class AppModel(
             swipes = device.settings.swipes,
             inboxType = device.settings.inboxType,
             zeroLook = device.settings.zeroLook,
-            accountColors = device.settings.accountColors,
+            accountNames = device.settings.accountNames,
             settings = SettingsState(usageCounts = device.settings.usageCounts),
         ),
     )

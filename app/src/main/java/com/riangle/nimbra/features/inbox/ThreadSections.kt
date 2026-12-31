@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
-import com.riangle.nimbra.design.LocalAccountStripes
+import com.riangle.nimbra.design.LocalAccountMarks
 import com.riangle.nimbra.design.RowPill
 import com.riangle.nimbra.design.SectionHeader
 import com.riangle.nimbra.design.SwipeAction
@@ -84,7 +84,7 @@ fun LazyListScope.threadSections(
         var menuOpen by remember { mutableStateOf(false) }
         val actions = rowActions(items, leading + trailing)
         val shownLabels = labels(row)
-        val stripe = if (listsEveryAccount) LocalAccountStripes.current[key.accountId] else null
+        val account = if (listsEveryAccount) LocalAccountMarks.current[key.accountId] else null
         val view = @Composable {
             Box {
                 ThreadRowView(
@@ -103,7 +103,7 @@ fun LazyListScope.threadSections(
                     actions = actions,
                     check = selecting?.let { key in it.picked },
                     onShiftClick = selecting?.let { { it.extend(key) } },
-                    stripe = stripe,
+                    account = account,
                 )
                 if (items.isNotEmpty()) ThreadRowMenu(menuOpen, { menuOpen = false }, items)
             }
