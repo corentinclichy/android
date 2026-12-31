@@ -69,7 +69,7 @@ fun LazyListScope.threadSections(
 ) {
     fun rows(threads: List<ThreadRow>) = items(threads, key = { "${it.accountId}/${it.id}" }, contentType = { "row" }) { row ->
         groupRow?.invoke(row)?.let {
-            it()
+            Box(Modifier.animateItem()) { it() }
             return@items
         }
         // Beside the thread (tablet, foldable): the thread shown there is highlighted.
@@ -127,15 +127,15 @@ fun LazyListScope.threadSections(
     }
 
     if (starred != null) {
-        item(key = "header-starred", contentType = "header") { SectionHeaderRow(stringResource(R.string.group_starred)) }
+        item(key = "header-starred", contentType = "header") { Box(Modifier.animateItem()) { SectionHeaderRow(stringResource(R.string.group_starred)) } }
         rows(starred)
         if (groups.isNotEmpty()) {
-            item(key = "header-everything-else", contentType = "header") { SectionHeaderRow(stringResource(R.string.group_everything_else)) }
+            item(key = "header-everything-else", contentType = "header") { Box(Modifier.animateItem()) { SectionHeaderRow(stringResource(R.string.group_everything_else)) } }
         }
     }
     for (group in groups) {
         if (headers) item(key = "header-${group.title}", contentType = "header") {
-            SectionHeaderRow(group.title.text())
+            Box(Modifier.animateItem()) { SectionHeaderRow(group.title.text()) }
         }
         rows(group.threads)
     }
