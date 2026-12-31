@@ -152,4 +152,8 @@
         <item quantity="one">%d Konversation</item>
         <item quantity="other">%d Konversationen</item>
     </plurals>
+    <plurals name="bulk_marked_first_read">
+        <item quantity="one">Die erste %d als gelesen markiert</item>
+        <item quantity="other">Die ersten %d als gelesen markiert</item>
+    </plurals>
 </resources>

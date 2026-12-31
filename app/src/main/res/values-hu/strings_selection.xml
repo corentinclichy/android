@@ -152,4 +152,8 @@
         <item quantity="one">%d beszélgetés</item>
         <item quantity="other">%d beszélgetés</item>
     </plurals>
+    <plurals name="bulk_marked_first_read">
+        <item quantity="one">Az első %d beszélgetés olvasottnak jelölve</item>
+        <item quantity="other">Az első %d beszélgetés olvasottnak jelölve</item>
+    </plurals>
 </resources>

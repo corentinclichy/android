@@ -17,6 +17,7 @@ import com.riangle.nimbra.R
 import com.riangle.nimbra.design.ChipLabel
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.InboxSplit
+import com.riangle.nimbra.model.ListingKey
 import com.riangle.nimbra.model.inboxSplits
 import com.riangle.nimbra.model.shownSplit
 
@@ -42,6 +43,12 @@ fun SplitChips(state: AppState, onSplit: (InboxSplit?) -> Unit, modifier: Modifi
         }
     }
 }
+
+/** Mark all as read, in a list's More: an inbox category's names it, as only its mail is marked. */
+@Composable
+fun markAllReadText(key: ListingKey?): String =
+    key?.let { InboxSplit.of(it.mailbox) }?.let { stringResource(R.string.mark_category_as_read, stringResource(it.title)) }
+        ?: stringResource(R.string.mark_all_as_read)
 
 /** The whole Inbox (null) or a category's name, as the Mac has it. */
 @get:StringRes

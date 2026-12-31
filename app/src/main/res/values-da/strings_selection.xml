@@ -152,4 +152,8 @@
         <item quantity="one">%d samtale</item>
         <item quantity="other">%d samtaler</item>
     </plurals>
+    <plurals name="bulk_marked_first_read">
+        <item quantity="one">Den første %d samtale er markeret som læst</item>
+        <item quantity="other">De første %d samtaler er markeret som læst</item>
+    </plurals>
 </resources>

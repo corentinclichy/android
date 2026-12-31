@@ -177,6 +177,7 @@ data class Toast(
         /**
          * How [action] went: [made] made (an Undo: [undoing], all of it when [whole]), [stopped]
          * stopped by Cancel before they went out, [failed] refused, the first for [reason].
+         * [onlyFirst]: Mark all as read stopped before the end of a long list.
          */
         data class BulkDone(
             val action: BulkAction,
@@ -186,6 +187,7 @@ data class Toast(
             val stopped: Int,
             val failed: Int,
             val reason: Words?,
+            val onlyFirst: Boolean = false,
         ) : What
 
         /** Many deleted for good: [deleted] deleted, [failed] refused, the first for [reason]. */

@@ -434,6 +434,13 @@ class AppModel(
     internal val bulkUndoAsked = mutableSetOf<Long>()
     /** Threads sent to the server in one call, at most (the engine's advice: a few hundred). */
     internal var bulkBatchSize = 100
+    /** Lists being marked as read (AppModelMarkAllRead). */
+    internal val markingAllRead = mutableSetOf<ListingKey>()
+    /**
+     * Labels whose unread count here is newer than the one kept on the device, by account,
+     * until the next check for mail (AppModelMarkAllRead).
+     */
+    internal val newerCounts = mutableMapOf<String, MutableSet<String>>()
 
     /** Whether TalkBack (or another screen reader) is on: toasts with Undo stay longer. */
     var screenReaderOn: () -> Boolean = { false }

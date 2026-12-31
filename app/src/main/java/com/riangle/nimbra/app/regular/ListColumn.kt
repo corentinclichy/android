@@ -52,6 +52,7 @@ import com.riangle.nimbra.features.inbox.LocalThreadSelection
 import com.riangle.nimbra.features.inbox.ThreadSelection
 import com.riangle.nimbra.features.inbox.ThreadSwipes
 import com.riangle.nimbra.features.inbox.connectionOverline
+import com.riangle.nimbra.features.inbox.markAllReadText
 import com.riangle.nimbra.features.labels.LabelEditing
 import com.riangle.nimbra.features.mailboxes.EmptyBinDialogs
 import com.riangle.nimbra.features.mailboxes.MailboxListScreen
@@ -72,8 +73,10 @@ import com.riangle.nimbra.model.ListChoice
 import com.riangle.nimbra.model.MailDate
 import com.riangle.nimbra.model.ThreadKey
 import com.riangle.nimbra.model.displayName
+import com.riangle.nimbra.model.hasUnread
 import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.listShown
+import com.riangle.nimbra.model.listingKey
 import com.riangle.nimbra.model.loadMoreInbox
 import com.riangle.nimbra.model.loadMoreMailbox
 import com.riangle.nimbra.model.markAllRead
@@ -279,21 +282,19 @@ private fun Bar(model: AppModel, state: AppState, list: ListChoice, isSidebarHid
 
 /**
  * More: Select (a list with threads), the inbox's Show (All or Unread, as its filter was) and
- * Mark all as read; another list's Mark all as read.
+ * Mark all as read; another list's Mark all as read. Disabled when it would be empty.
  */
 @Composable
 private fun More(model: AppModel, state: AppState, list: ListChoice, selecting: ListSelecting) {
-    val key = when (list) {
-        ListChoice.Inbox -> state.inboxKey
-        is ListChoice.Listing -> list.key
-        is ListChoice.Gatekeeper, is ListChoice.Scheduled, ListChoice.Templates -> null
-    }
+    val key = state.listingKey(list)
+    val canSelect = key != null && state.selectableThreads(key).isNotEmpty()
+    val hasUnread = key != null && state.hasUnread(key)
     val colors = NimbraTheme.colors
     var open by remember { mutableStateOf(false) }
     Box {
-        GlassIconButton(NimbraIcon.More, stringResource(R.string.more), { open = true })
+        GlassIconButton(NimbraIcon.More, stringResource(R.string.more), { open = true }, enabled = list == ListChoice.Inbox || canSelect || hasUnread)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surfaceRaised) {
-            if (key != null && state.selectableThreads(key).isNotEmpty()) {
+            if (key != null && canSelect) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.select), style = NimbraTextStyle.Body.style) },
                     onClick = {
@@ -315,15 +316,17 @@ private fun More(model: AppModel, state: AppState, list: ListChoice, selecting: 
                         model.setInboxFilter(filter)
                     }
                 }
-                HorizontalDivider(color = colors.borderSubtle)
+                if (hasUnread) HorizontalDivider(color = colors.borderSubtle)
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.mark_all_as_read), style = NimbraTextStyle.Body.style) },
-                onClick = {
-                    open = false
-                    model.markAllRead(list)
-                },
-            )
+            if (hasUnread) {
+                DropdownMenuItem(
+                    text = { Text(markAllReadText(key), style = NimbraTextStyle.Body.style) },
+                    onClick = {
+                        open = false
+                        model.markAllRead(list)
+                    },
+                )
+            }
         }
     }
 }

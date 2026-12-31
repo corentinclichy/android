@@ -96,7 +96,22 @@ private suspend fun AppModel.enqueue(action: BulkAction, items: List<BulkItem>, 
     return result
 }
 
-private suspend fun AppModel.perform(job: Long, action: BulkAction, items: List<BulkItem>, undoing: BulkAction?, toast: Long): BulkResult {
+/**
+ * [action] on [items] in its turn among the jobs, with nothing said of it: for work that shows
+ * its own toast. [job] in `bulkStops` stops it.
+ */
+internal suspend fun AppModel.runQuietly(action: BulkAction, items: List<BulkItem>, job: Long): BulkResult {
+    val previous = bulkTail
+    val run = work.async(start = CoroutineStart.LAZY) {
+        previous?.join()
+        perform(job, action, items, undoing = null, toast = null)
+    }
+    bulkTail = run
+    run.start()
+    return run.await()
+}
+
+private suspend fun AppModel.perform(job: Long, action: BulkAction, items: List<BulkItem>, undoing: BulkAction?, toast: Long?): BulkResult {
     val went = mutableListOf<BulkItem>()
     val failed = mutableListOf<Pair<BulkItem, Words>>()
     val stopped = mutableListOf<BulkItem>()
@@ -449,4 +464,4 @@ private fun AppModel.takeOut(ids: Set<ThreadKey>, picks: (ListingKey) -> Boolean
     for ((key, listings) in from) noteLeft(key, listings)
 }
 
-private val bulkIds = AtomicLong()
+internal val bulkIds = AtomicLong()

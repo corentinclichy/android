@@ -143,15 +143,6 @@ fun AppState.mailIsInFront(isSearching: Boolean): Boolean =
     phase == Phase.SignedIn && composer == null && !isSearching && !showsSettings && addingAccount == null &&
         !notifications.isAsking && alert == null
 
-/** Every unread thread a list column shows marked read (the list bar's More, Mark all as read). */
-fun AppModel.markAllRead(choice: ListChoice) {
-    val state = _state.value
-    // The list's threads, those a group's row stands for too.
-    val account = if (choice == ListChoice.Inbox) state.inboxKey?.accountId else (choice as? ListChoice.Listing)?.key?.accountId
-    val unread = state.threads(choice).filter { it.unread }.map { ThreadKey(it.accountId ?: account.orEmpty(), it.id) }
-    work.launch { for (key in unread) markRead(key) }
-}
-
 /** Every account's inbox and counts brought up to date (the keyboard's Check for new mail). Network. */
 fun AppModel.checkMailNow() {
     work.launch { refreshAll() }

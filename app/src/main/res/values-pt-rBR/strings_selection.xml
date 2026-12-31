@@ -188,4 +188,9 @@
         <item quantity="many">%d conversas</item>
         <item quantity="other">%d conversas</item>
     </plurals>
+    <plurals name="bulk_marked_first_read">
+        <item quantity="many">As primeiras %d foram marcadas como lidas</item>
+        <item quantity="one">A primeira conversa (%d) foi marcada como lida</item>
+        <item quantity="other">As primeiras %d foram marcadas como lidas</item>
+    </plurals>
 </resources>

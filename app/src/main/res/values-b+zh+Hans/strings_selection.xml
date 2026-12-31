@@ -116,4 +116,7 @@
     <plurals name="conversations_count">
         <item quantity="other">%d 个对话</item>
     </plurals>
+    <plurals name="bulk_marked_first_read">
+        <item quantity="other">已将前 %d 个标记为已读</item>
+    </plurals>
 </resources>

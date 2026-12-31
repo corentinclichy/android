@@ -174,4 +174,5 @@
         <item quantity="one">%d conversation</item>
         <item quantity="other">%d conversations</item>
     </plurals>
+    <string name="bulk_marked_first_read">Marked the first %d as read</string>
 </resources>

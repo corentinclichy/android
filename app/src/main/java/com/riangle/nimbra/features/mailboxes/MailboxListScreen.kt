@@ -48,6 +48,7 @@ import com.riangle.nimbra.features.gatekeeper.waitingLine
 import com.riangle.nimbra.features.inbox.ChromeRow
 import com.riangle.nimbra.features.inbox.ListEnd
 import com.riangle.nimbra.features.inbox.ThreadSwipes
+import com.riangle.nimbra.features.inbox.markAllReadText
 import com.riangle.nimbra.features.inbox.threadSections
 import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.selection.SelectionHeaderRow
@@ -68,6 +69,7 @@ import com.riangle.nimbra.model.actsAs
 import com.riangle.nimbra.model.binOf
 import com.riangle.nimbra.model.displayName
 import com.riangle.nimbra.model.hasLabels
+import com.riangle.nimbra.model.hasUnread
 import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.labelColor
 import com.riangle.nimbra.model.labelNames
@@ -170,7 +172,7 @@ fun MailboxListScreen(
                         trailing = {
                             GlassIconButton(NimbraIcon.Search, stringResource(R.string.search), onSearch)
                             val onSelect = if (selecting != null && threads.isNotEmpty()) ({ selecting.begin(key, null) }) else null
-                            MoreMenu(state, key, label.takeIf { editLabels != null }, onMarkAllRead, onSelect) { labelEdit = it }
+                            MoreMenu(state, key, label.takeIf { editLabels != null }, onMarkAllRead?.takeIf { state.hasUnread(key) }, onSelect) { labelEdit = it }
                         },
                     )
                 }
@@ -230,8 +232,9 @@ fun MailboxListScreen(
 }
 
 /**
- * A list's More menu: Select ([onSelect]) and Mark all as read, then in a label's list Edit…
- * and Delete label… (folder, on IMAP and Microsoft accounts). Nothing when it would be empty.
+ * A list's More menu: Select ([onSelect]) and Mark all as read (while something is unread),
+ * then in a label's list Edit… and Delete label… (folder, on IMAP and Microsoft accounts).
+ * Disabled when it would be empty.
  */
 @Composable
 private fun MoreMenu(
@@ -242,11 +245,10 @@ private fun MoreMenu(
     onSelect: (() -> Unit)?,
     edit: (LabelEdit) -> Unit,
 ) {
-    if (label == null && onMarkAllRead == null && onSelect == null) return
     val colors = NimbraTheme.colors
     var open by remember { mutableStateOf(false) }
     Box {
-        GlassIconButton(NimbraIcon.More, stringResource(R.string.more), { open = true })
+        GlassIconButton(NimbraIcon.More, stringResource(R.string.more), { open = true }, enabled = label != null || onMarkAllRead != null || onSelect != null)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surfaceRaised) {
             if (onSelect != null) {
                 DropdownMenuItem(
@@ -259,7 +261,7 @@ private fun MoreMenu(
             }
             if (onMarkAllRead != null) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.mark_all_as_read), style = NimbraTextStyle.Body.style, color = colors.textPrimary) },
+                    text = { Text(markAllReadText(key), style = NimbraTextStyle.Body.style, color = colors.textPrimary) },
                     onClick = {
                         open = false
                         onMarkAllRead()

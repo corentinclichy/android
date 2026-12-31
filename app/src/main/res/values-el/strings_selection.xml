@@ -152,4 +152,8 @@
         <item quantity="one">%d συζήτηση</item>
         <item quantity="other">%d συζητήσεις</item>
     </plurals>
+    <plurals name="bulk_marked_first_read">
+        <item quantity="one">Η πρώτη %d συζήτηση σημάνθηκε ως αναγνωσμένη</item>
+        <item quantity="other">Οι πρώτες %d συζητήσεις σημάνθηκαν ως αναγνωσμένες</item>
+    </plurals>
 </resources>

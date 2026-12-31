@@ -188,4 +188,9 @@
         <item quantity="few">%d conversații</item>
         <item quantity="other">%d de conversații</item>
     </plurals>
+    <plurals name="bulk_marked_first_read">
+        <item quantity="few">Primele %d conversații au fost marcate ca citite</item>
+        <item quantity="one">Prima conversație (%d) a fost marcată ca citită</item>
+        <item quantity="other">Primele %d de conversații au fost marcate ca citite</item>
+    </plurals>
 </resources>
