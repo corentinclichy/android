@@ -249,8 +249,10 @@ fun AppState.labelNames(accountId: String): Map<String, String> =
 
 /** A row's labels the person made, by name, in the row's order (Inbox and the categories left out). */
 fun AppState.labelNames(row: ThreadRow, listingAccount: String): List<String> {
-    val names = labelNames(row.accountId ?: listingAccount)
-    return row.labels.mapNotNull { names[it] }
+    if (row.labels.isEmpty()) return emptyList()
+    // Looked up in place: every row asks as it comes into sight, and an account can have hundreds.
+    val boxes = mailboxes[row.accountId ?: listingAccount].orEmpty()
+    return row.labels.mapNotNull { id -> boxes.lastOrNull { it.name != null && (it.mailbox as? Mailbox.Label)?.id == id }?.name }
 }
 
 /**

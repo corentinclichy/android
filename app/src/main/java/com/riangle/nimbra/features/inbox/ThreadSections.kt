@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
+import com.riangle.nimbra.design.LocalAccessibilityOn
 import com.riangle.nimbra.design.LocalAccountMarks
 import com.riangle.nimbra.design.RowPill
 import com.riangle.nimbra.design.SectionHeader
@@ -93,9 +94,12 @@ fun LazyListScope.threadSections(
         val swiped = if (selecting == null) swipes?.row(row, key, mailbox, canSnooze) else null
         val leading = swiped?.leading.orEmpty()
         val trailing = swiped?.trailing.orEmpty()
-        val items = if (selecting == null) menu?.invoke(row, key).orEmpty() else emptyList()
+        val hasMenu = menu != null && selecting == null
         var menuOpen by remember { mutableStateOf(false) }
-        val actions = rowActions(items, leading + trailing)
+        var menuUsed by remember { mutableStateOf(false) }
+        // Built once it is wanted: its choices look the thread up in every list, too much for each row scrolled by.
+        val items = if (hasMenu && (menuUsed || LocalAccessibilityOn.current)) menu.invoke(row, key) else emptyList()
+        val actions = if (LocalAccessibilityOn.current) rowActions(items, leading + trailing) else emptyList()
         val shownLabels = labels(row)
         val account = if (listsEveryAccount) LocalAccountMarks.current[key.accountId] else null
         val view = @Composable {
@@ -112,13 +116,16 @@ fun LazyListScope.threadSections(
                     isSelected = selection?.let { it.selected == key },
                     inset = inset,
                     ownCopies = ownCopies,
-                    onLongClick = if (items.isEmpty()) null else ({ menuOpen = true }),
+                    onLongClick = if (!hasMenu) null else ({
+                        menuUsed = true
+                        menuOpen = true
+                    }),
                     actions = actions,
                     check = selecting?.let { key in it.picked },
                     onShiftClick = selecting?.let { { it.extend(key) } },
                     account = account,
                 )
-                if (items.isNotEmpty()) ThreadRowMenu(menuOpen, { menuOpen = false }, items)
+                if (menuUsed && items.isNotEmpty()) ThreadRowMenu(menuOpen, { menuOpen = false }, items)
             }
         }
         if (swipes == null || swiped == null) {

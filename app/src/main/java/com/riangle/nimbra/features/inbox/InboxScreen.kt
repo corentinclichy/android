@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,6 +66,7 @@ import com.riangle.nimbra.model.signedOutAccounts
 import com.riangle.nimbra.model.startReconnecting
 import com.riangle.nimbra.model.stopReconnecting
 import com.riangle.nimbra.model.waitingPeople
+import java.time.LocalDate
 
 /**
  * 02 · Inbox: every account's inbox merged (or the account picked; a Gmail account's split
@@ -113,12 +115,15 @@ fun InboxScreen(
     val key = state.inboxKey
     val listing = state.inboxListing
     val threads = listing?.threads.orEmpty()
-    val shown = state.inboxFilter.apply(threads)
+    // Worked out again when the mail changes, not at each of the state's other changes.
+    val shown = remember(threads, state.inboxFilter) { state.inboxFilter.apply(threads) }
     LaunchedEffect(reselections) { if (reselections > 0) list.animateScrollToItem(0) }
     // An open group takes the list's place.
     val group = state.openGroup?.takeIf { it.key == key }
     if (group != null && swipes != null) return SenderGroupScreen(state, group, bottomInset, onOpen, swipes)
-    val entries = if (key == null) shown.map(ListEntry::Conversation) else state.entries(key, shown)
+    val entries = if (key == null || !state.groupsBySender) remember(shown) { shown.map(ListEntry::Conversation) } else state.entries(key, shown)
+    val starredFirst = state.inboxType == InboxType.StarredFirst
+    val layout = remember(entries, starredFirst, LocalDate.now()) { ThreadGroup.inbox(entries.map { it.thread }, starredFirst) }
     val groupRows = key?.let { senderGroupRows(state, it, entries, swipes) }
     val selecting = swipes?.selecting
     if (selecting != null) SelectsThreads(state, key, selecting)
@@ -193,7 +198,6 @@ fun InboxScreen(
                                 NoUnreadMail(state, offersNext = strip, onSplit, Modifier.padding(top = if (line == null) 40.dp else 8.dp))
                             }
                         }
-                        val layout = ThreadGroup.inbox(entries.map { it.thread }, starredFirst = state.inboxType == InboxType.StarredFirst)
                         threadSections(
                             groups = layout.groups,
                             starred = layout.starred,

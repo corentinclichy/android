@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -238,6 +239,7 @@ fun SwipeActionsRow(
         isPastThreshold = false
         scope.launch { offset.animateTo(target, motion) }
     }
+    val isMoved by remember { derivedStateOf { offset.value != 0f } }
     fun close() {
         settle(0f)
         if (openRow.value == id) openRow.value = null
@@ -311,8 +313,8 @@ fun SwipeActionsRow(
             },
     ) {
         SwipeButtons(
-            offset = offset.value,
-            stretch = stretch,
+            offset = { offset.value },
+            stretch = { stretch },
             // A leaving row keeps only the button that takes it out.
             leading = leading.filter { leaving == null || it.id == leaving },
             trailing = trailing.filter { leaving == null || it.id == leaving },
@@ -354,7 +356,7 @@ fun SwipeActionsRow(
         ) {
             content()
             // A tap on the open row closes it instead of opening the thread.
-            if (offset.value != 0f) {
+            if (isMoved) {
                 Box(
                     Modifier
                         .matchParentSize()
@@ -369,19 +371,21 @@ fun SwipeActionsRow(
 /** The buttons behind a row for a given [offset] and [stretch] (0 to 1 as a full swipe stretches the outermost). */
 @Composable
 private fun BoxScope.SwipeButtons(
-    offset: Float,
-    stretch: Float,
+    offset: () -> Float,
+    stretch: () -> Float,
     leading: List<SwipeAction>,
     trailing: List<SwipeAction>,
     edgeInset: Float,
     tap: (SwipeAction) -> Unit,
 ) {
+    // Read here, so a drag draws the buttons again at each frame and not the row over them.
+    val offset = offset()
     val isLeading = offset > 0
     val actions = if (isLeading) leading else trailing
     val available = max(0f, abs(offset) - SwipeMetrics.CONTENT_GAP - edgeInset)
     if (available <= 0f || actions.isEmpty()) return
     val (width, gap) = SwipeMetrics.buttonSize(available, actions.size)
-    val progress = min(max(stretch, 0f), 1f)
+    val progress = min(max(stretch(), 0f), 1f)
     val alignment = if (isLeading) Alignment.CenterStart else Alignment.CenterEnd
     Box(
         Modifier

@@ -67,6 +67,7 @@ import com.riangle.nimbra.model.entries
 import com.riangle.nimbra.model.groupsBySender
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.LabelEdit
+import com.riangle.nimbra.model.ListEntry
 import com.riangle.nimbra.model.ListingKey
 import com.riangle.nimbra.model.MailDate
 import com.riangle.nimbra.model.MailLabel
@@ -86,6 +87,7 @@ import com.riangle.nimbra.model.sharedFolder
 import com.riangle.nimbra.model.signedOutAccounts
 import com.riangle.nimbra.model.waitingPeople
 import com.riangle.nimbra.model.wakeTime
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 
 /**
@@ -134,7 +136,9 @@ fun MailboxListScreen(
     // An open group takes the list's place.
     val group = state.openGroup?.takeIf { it.key == key }
     if (group != null && swipes != null) return SenderGroupScreen(state, group, bottomInset, onOpen, swipes)
-    val entries = state.entries(key, threads)
+    // Worked out again when the mail changes, not at each of the state's other changes.
+    val entries = if (state.groupsBySender) state.entries(key, threads) else remember(threads) { threads.map(ListEntry::Conversation) }
+    val groups = remember(entries, key, state.snoozes, LocalDate.now()) { groups(state, key, entries.map { it.thread }) }
     val groupRows = senderGroupRows(state, key, entries, swipes)
     val title = listTitle(state, key)
     val pill = pill(key.mailbox)
@@ -214,7 +218,7 @@ fun MailboxListScreen(
                             }
                         }
                         threadSections(
-                            groups = groups(state, key, entries.map { it.thread }),
+                            groups = groups,
                             groupRow = groupRows,
                             onOpen = onOpen,
                             labels = { row -> state.labelNames(row, key.accountId).filter { it != ownLabel } },

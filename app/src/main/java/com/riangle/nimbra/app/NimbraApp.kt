@@ -37,6 +37,7 @@ import com.riangle.nimbra.R
 import com.riangle.nimbra.app.regular.ComposeSheet
 import com.riangle.nimbra.core.SnoozedThread
 import com.riangle.nimbra.design.AccountMark
+import com.riangle.nimbra.design.LocalAccessibilityOn
 import com.riangle.nimbra.design.LocalAccountPhotos
 import com.riangle.nimbra.design.LocalAccountMarks
 import com.riangle.nimbra.design.LocalAvatarColors
@@ -46,6 +47,7 @@ import com.riangle.nimbra.design.LocalSubjectOwnLine
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.engineColor
+import com.riangle.nimbra.design.rememberAccessibilityOn
 import com.riangle.nimbra.design.text
 import com.riangle.nimbra.engine.MailError
 import com.riangle.nimbra.features.addaccount.AddAccountSheet
@@ -100,6 +102,7 @@ fun NimbraApp(model: AppModel) {
     }
 
     CompositionLocalProvider(
+        LocalAccessibilityOn provides rememberAccessibilityOn().value,
         LocalSenderPictures provides model.pictures,
         LocalAvatarColors provides model.avatarColors,
         LocalAccountPhotos provides state.accountPictures.photos,
