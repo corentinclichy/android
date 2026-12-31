@@ -1,6 +1,5 @@
 package com.riangle.nimbra.model
 
-import com.riangle.nimbra.R
 import com.riangle.nimbra.core.AccountKind
 import com.riangle.nimbra.core.FoundPerson
 import com.riangle.nimbra.core.ThreadPage
@@ -295,23 +294,6 @@ private fun SearchState.with(page: ThreadPage?, account: String, from: String?, 
         nextPages = if (next == null) nextPages - account else nextPages + (account to next),
         failed = failed - account,
     )
-}
-
-/**
- * A search tip shown while the search field is empty: what to type, and what it finds. The
- * Mac finder's tips, in its order; the engine understands each of them for every account
- * (Gmail's own search, or IMAP search criteria).
- */
-enum class SearchTip(val words: String, val meaning: Int) {
-    From("from:", R.string.search_tip_from),
-    Cc("cc:", R.string.search_tip_cc),
-    Bcc("bcc:", R.string.search_tip_bcc),
-    Attachment("has:attachment", R.string.search_tip_attachment),
-    Unread("is:unread", R.string.search_tip_unread),
-    Week("newer_than:7d", R.string.search_tip_week);
-
-    /** What the field holds once the tip is picked: a word that takes a value ends at its colon, anything else gets a space to type on. */
-    val query: String get() = words + if (words.endsWith(":")) "" else " "
 }
 
 /** Text as compared: lowercase, without accents (as iOS's `localizedStandardContains`). */
