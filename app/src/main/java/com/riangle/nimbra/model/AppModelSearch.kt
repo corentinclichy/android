@@ -120,8 +120,9 @@ fun AppModel.findRelated(related: RelatedMail, key: ThreadKey, person: String? =
     val state = _state.value
     val row = state.thread(key) ?: return
     val query = related.query(person ?: state.relatedPerson(key), row.subject) ?: return
-    // The subject its encryption hid is searched for, never kept in the recent searches.
-    val isHidden = related == RelatedMail.Subject && state.opened[key]?.hidesSubject == true
+    // Searched for, never kept in the recent searches: a subject its encryption hid, and anything
+    // of mail that waits in Gatekeeper.
+    val isHidden = (related == RelatedMail.Subject && state.opened[key]?.hidesSubject == true) || state.waitingRow(key) != null
     _state.update {
         it.copy(
             search = it.search.copy(

@@ -496,6 +496,8 @@ class AppModel(
 
     /** Bumped with each search: one started before no longer says whether it is under way. */
     internal var searchRun = 0
+    /** Where Search was in a search that is not kept, while its screen is away. In memory only. */
+    internal var hiddenSearch: String? = null
     /** Bumped as the mail kept here goes: what was read for the hub before keeps nothing it brings. */
     internal var hubEpoch = 0
     /** What the hub is asking the servers, waited for before mail is erased. */

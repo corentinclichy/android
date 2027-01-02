@@ -45,7 +45,10 @@ class KeptList<T>(
         }
     }
 
-    /** Writes [items] over what was kept; none removes the file and its key. Disk, Keystore. */
+    /**
+     * Writes [items] over what was kept; none removes the file and its key. When it cannot be
+     * written nothing is kept: what was there may name an account just removed. Disk, Keystore.
+     */
     suspend fun save(items: List<T>): Unit = withContext(dispatcher) {
         if (items.isEmpty()) {
             part.delete()
@@ -63,9 +66,11 @@ class KeptList<T>(
             val sealed = cipher(Cipher.ENCRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, iv)).doFinal(json.encodeToString(list, items).toByteArray())
             file.parentFile?.mkdirs()
             part.writeBytes(iv + sealed)
-            if (!part.renameTo(file)) part.delete()
+            check(part.renameTo(file))
         } catch (_: Exception) {
             // Not kept: a convenience, never worth an alert.
+            part.delete()
+            file.delete()
         }
     }
 

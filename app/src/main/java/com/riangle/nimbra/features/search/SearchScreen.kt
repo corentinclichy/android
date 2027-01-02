@@ -110,7 +110,8 @@ fun SearchScreen(
     val focus = remember { FocusRequester() }
     var isTyping by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
-    var place by rememberSaveable(stateSaver = SearchPlace.saver) {
+    // From its start in another Space: what was looked for in one is never asked of the other's provider.
+    var place by rememberSaveable(state.activeSpace, stateSaver = remember(model) { SearchPlace.saver(model) }) {
         val request = state.search.request
         mutableStateOf(SearchPlace(query = request?.query.orEmpty(), isHidden = request?.isKept == false))
     }
@@ -165,6 +166,8 @@ fun SearchScreen(
         // The phone's matches at once; the server once typing pauses.
         model.showLocalMatches(place.query, place.filters)
         delay(TYPING_PAUSE_MS)
+        // Another Space was shown meanwhile: these words are not for its accounts.
+        if (model.state.value.searchedAccounts != ask.accounts) return@LaunchedEffect
         model.find(place.query, place.filters)
     }
     // Back online: the accounts that could not be asked are, again.
@@ -364,16 +367,27 @@ internal data class SearchPlace(
     /** The one shelf shown in full, and what is typed to look in it: [query] waits meanwhile. */
     val shelf: SearchShelf? = null,
     val shelfWords: String = "",
-    /** The search came from a subject its mail's encryption hid: it is not kept. */
+    /** The search came from mail that is to leave no trace ([SearchRequest.isKept]): it is not kept. */
     val isHidden: Boolean = false,
 ) {
     /** The shelves, all in sight: back leaves Search. */
     val isAtStart: Boolean get() = shelf == null && query.isBlank() && filters.isEmpty
 
     companion object {
-        val saver = Saver<SearchPlace, String>(
-            save = { Json.encodeToString(serializer(), it) },
-            restore = { Json.decodeFromString(serializer(), it) },
+        /**
+         * Android writes what is saved here to disk, unsealed. A search that is not kept stays in
+         * the app's memory alone: still there back from a result, gone once Android closed the app.
+         */
+        fun saver(model: AppModel) = Saver<SearchPlace, String>(
+            save = { place ->
+                val written = Json.encodeToString(serializer(), place)
+                model.hiddenSearch = written.takeIf { place.isHidden }
+                if (place.isHidden) "" else written
+            },
+            restore = { saved ->
+                val written = saved.ifEmpty { model.hiddenSearch }
+                if (written == null) SearchPlace() else Json.decodeFromString(serializer(), written)
+            },
         )
     }
 }

@@ -8,11 +8,15 @@ import com.riangle.nimbra.core.MessageSecurity
 import com.riangle.nimbra.core.NimbraException
 import com.riangle.nimbra.core.Person
 import com.riangle.nimbra.core.SecurityScheme
+import androidx.compose.runtime.saveable.SaverScope
+import com.riangle.nimbra.features.search.SearchPlace
 import com.riangle.nimbra.model.FakeEngine.Companion.gmail
 import com.riangle.nimbra.model.FakeEngine.Companion.imap
 import com.riangle.nimbra.model.FakeEngine.Companion.message
 import com.riangle.nimbra.model.FakeEngine.Companion.row
+import java.io.File
 import java.nio.file.Files
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -213,6 +217,43 @@ class SearchHubTest {
         assertEquals(false, model.state.value.search.request?.isKept)
         model.findRelated(RelatedMail.From, key, "ana@example.com")
         assertEquals(true, model.state.value.search.request?.isKept)
+    }
+
+    @Test fun aSearchFromMailInGatekeeperIsNotKept() = runTest {
+        val (model, _) = started()
+        model.offline()
+        val key = ThreadKey("g1", "wait")
+        model._state.update { it.copy(waitingMail = listOf(files("wait").copy(accountId = "g1")), opened = mapOf(key to OpenedThread(files("wait")))) }
+        for (related in listOf(RelatedMail.Subject, RelatedMail.From)) {
+            model.findRelated(related, key, "ana@example.com")
+            assertEquals(false, model.state.value.search.request?.isKept)
+        }
+    }
+
+    @Test fun aSearchThatIsNotKeptIsNeverGivenToAndroidToSave() = runTest {
+        val (model, _) = started()
+        val saver = SearchPlace.saver(model)
+        fun saved(place: SearchPlace) = with(saver) { SaverScope { true }.save(place) }!!
+        val open = SearchPlace(query = "lunch")
+        assertEquals(open, saver.restore(saved(open)))
+        val hidden = SearchPlace(query = "The secret plan", isHidden = true)
+        val written = saved(hidden)
+        assertEquals("", written)
+        // Back from a result it is still there; not once Android closed the app.
+        assertEquals(hidden, saver.restore(written))
+        model.hiddenSearch = null
+        assertEquals(SearchPlace(), saver.restore(written))
+    }
+
+    @Test fun aHistoryThatCannotBeWrittenIsNotLeftAsItWas() = runTest {
+        val folder = Files.createTempDirectory("kept").toFile()
+        val kept = SearchLists.of({ folder }, { MemorySecrets() }, Dispatchers.Unconfined).read
+        kept.save(listOf(ReadMail("g1", "t1", 1), ReadMail("g2", "t2", 2)))
+        // Nothing can be written where the new file goes.
+        File(folder, "read.part/full").mkdirs()
+        kept.save(listOf(ReadMail("g2", "t2", 2)))
+        assertFalse(File(folder, "read.list").exists())
+        folder.deleteRecursively()
     }
 
     @Test fun mailTrashedLeavesTheMailReadLast() = runTest {

@@ -39,6 +39,7 @@ fun AppModel.clearRecentSearches() = changeRecentSearches { emptyList() }
 /** Whenever mail kept on this phone goes: they name the people in it. Disk. */
 internal suspend fun AppModel.forgetRecentSearches() = searchTurn.withLock {
     _state.update { it.copy(recentSearches = emptyList()) }
+    hiddenSearch = null
     searchLists?.searches?.save(emptyList())
 }
 
