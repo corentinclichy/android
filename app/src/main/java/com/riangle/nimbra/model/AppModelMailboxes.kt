@@ -265,7 +265,7 @@ internal fun AppModel.countedLabels(accountId: String): List<String> {
 }
 
 /** The state with an account's counts set: unread and totals, by label id. */
-internal fun AppState.withCounts(accountId: String, counts: List<LabelCount>): AppState {
+internal fun AppData.withCounts(accountId: String, counts: List<LabelCount>): AppData {
     val unreadNow = unread[accountId].orEmpty() + counts.associate { it.labelId to it.unread.toInt() }
     val totalNow = totals[accountId].orEmpty() + counts.associate { it.labelId to it.total.toInt() }
     return copy(unread = unread + (accountId to unreadNow), totals = totals + (accountId to totalNow))

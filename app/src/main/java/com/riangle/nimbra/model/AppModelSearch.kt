@@ -59,9 +59,8 @@ private val requestIds = AtomicLong()
 /** The accounts Search looks in: the one picked or a Find related search's thread's, else every one of the Space or the one shown. */
 val AppState.searchedAccounts: List<String>
     get() = when {
-        search.account != null -> listOf(search.account)
-        search.everyAccount -> spaceAccounts.map { it.id }
-        else -> listOfNotNull(accountId)
+        search.account == null && search.everyAccount -> spaceAccounts.map { it.id }
+        else -> listOfNotNull(search.account ?: accountId)
     }
 
 /** The account Search looks in, when only one. */

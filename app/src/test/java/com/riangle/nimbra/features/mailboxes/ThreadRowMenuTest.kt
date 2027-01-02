@@ -3,7 +3,7 @@ package com.riangle.nimbra.features.mailboxes
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.SplitCategory
-import com.riangle.nimbra.model.AppState
+import com.riangle.nimbra.model.AppData
 import com.riangle.nimbra.model.FakeEngine.Companion.gmail
 import com.riangle.nimbra.model.FakeEngine.Companion.imap
 import com.riangle.nimbra.model.FakeEngine.Companion.row
@@ -14,7 +14,7 @@ import org.junit.Test
 
 /** A row's long-press menu in the Inbox and each mailbox, as iOS's ThreadRowMenu has it. */
 class ThreadRowMenuTest {
-    private val state = AppState(allAccounts = listOf(gmail, imap))
+    private val state = AppData(allAccounts = listOf(gmail, imap))
     private val ran = mutableListOf<String>()
     private val actions = ThreadRowActions(
         markRead = { ran += "read ${it.threadId}" },
@@ -63,7 +63,7 @@ class ThreadRowMenuTest {
         )
         // The user's own mail with no one else on it: the subject alone.
         val own = rowMenuItems(
-            AppState(allAccounts = listOf(gmail.copy(email = "mira@example.com"))),
+            AppData(allAccounts = listOf(gmail.copy(email = "mira@example.com"))),
             row("t1"), ThreadKey("g1", "t1"), Mailbox.Sent, actions,
         )
         assertEquals(listOf(R.string.related_subject), own.filter { it.group == 2 }.map { it.text })

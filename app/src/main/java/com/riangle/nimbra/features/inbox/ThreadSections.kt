@@ -6,13 +6,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.Mailbox
@@ -72,58 +75,29 @@ fun LazyListScope.threadSections(
             it()
             return@items
         }
-        // Beside the thread (tablet, foldable): the thread shown there is highlighted.
-        val selection = LocalThreadSelection.current
-        val inset = LocalListInset.current
         val key = ThreadKey(accountOf(row), row.id)
-        // Selecting: a tap picks the row; it neither opens nor swipes, and has no menu.
-        val swiped = if (selecting == null) swipes?.row(row, key, mailbox, canSnooze) else null
-        val leading = swiped?.leading.orEmpty()
-        val trailing = swiped?.trailing.orEmpty()
-        val items = if (selecting == null) menu?.invoke(row, key).orEmpty() else emptyList()
-        var menuOpen by remember { mutableStateOf(false) }
-        val actions = rowActions(items, leading + trailing)
         val shownLabels = labels(row)
-        val stripe = if (listsEveryAccount) LocalAccountStripes.current[key.accountId] else null
-        val view = @Composable {
-            Box {
-                ThreadRowView(
-                    row = row,
-                    onClick = { if (selecting != null) selecting.toggle(key) else onOpen(row) },
-                    accountId = key.accountId,
-                    labels = shownLabels,
-                    labelDot = shownLabels.firstOrNull()?.let { name -> engineColor(labelColors?.invoke(name, key.accountId)) },
-                    pill = pill?.invoke(row),
-                    time = time?.invoke(row),
-                    inDrafts = inDrafts,
-                    isSelected = selection?.let { it.selected == key },
-                    inset = inset,
-                    ownCopies = ownCopies,
-                    onLongClick = if (items.isEmpty()) null else ({ menuOpen = true }),
-                    actions = actions,
-                    check = selecting?.let { key in it.picked },
-                    onShiftClick = selecting?.let { { it.extend(key) } },
-                    stripe = stripe,
-                )
-                if (items.isNotEmpty()) ThreadRowMenu(menuOpen, { menuOpen = false }, items)
-            }
-        }
-        if (swipes == null || swiped == null) {
-            view()
-        } else {
-            SwipeActionsRow(
-                id = ThreadSwipes.key(key),
-                openRow = swipes.openRow,
-                leading = leading,
-                trailing = trailing,
-                fullSwipeLeading = swiped.fullSwipeLeading,
-                fullSwipeTrailing = swiped.fullSwipeTrailing,
-                // The row offers them to TalkBack, with its menu's.
-                announcesActions = false,
-                modifier = Modifier.animateItem(),
-                content = view,
-            )
-        }
+        MailRow(
+            row = row,
+            threadKey = key,
+            labels = shownLabels,
+            labelDot = shownLabels.firstOrNull()?.let { name -> engineColor(labelColors?.invoke(name, key.accountId)) },
+            pill = pill?.invoke(row),
+            time = time?.invoke(row),
+            stripe = if (listsEveryAccount) LocalAccountStripes.current[key.accountId] else null,
+            // Beside the thread (tablet, foldable): the thread shown there is highlighted.
+            isSelected = LocalThreadSelection.current?.let { it.selected == key },
+            check = selecting?.let { key in it.picked },
+            inDrafts = inDrafts,
+            ownCopies = ownCopies,
+            swipes = swipes,
+            mailbox = mailbox,
+            canSnooze = canSnooze,
+            menu = rememberUpdatedState(menu),
+            onOpen = rememberUpdatedState(onOpen),
+            selecting = rememberUpdatedState(selecting),
+            modifier = Modifier.animateItem(),
+        )
     }
 
     if (starred != null) {
@@ -138,6 +112,82 @@ fun LazyListScope.threadSections(
             SectionHeaderRow(group.title.text())
         }
         rows(group.threads)
+    }
+}
+
+/**
+ * A thread's row in [threadSections], with its swipes and its menu. It is given what it shows, worked
+ * out, so a change elsewhere in the list (a count, another thread's) passes it by; what its taps do
+ * ([menu], [onOpen], [selecting]) comes as states, read when they are needed.
+ */
+@Composable
+private fun MailRow(
+    row: ThreadRow,
+    threadKey: ThreadKey,
+    labels: List<String>,
+    labelDot: Color?,
+    pill: RowPill?,
+    time: String?,
+    stripe: Color?,
+    isSelected: Boolean?,
+    /** Whether it is picked, while the list is selecting; null otherwise. */
+    check: Boolean?,
+    inDrafts: Boolean,
+    ownCopies: Boolean,
+    swipes: ThreadSwipes?,
+    mailbox: Mailbox,
+    canSnooze: Boolean,
+    menu: State<((ThreadRow, ThreadKey) -> List<RowMenuItem>)?>,
+    onOpen: State<(ThreadRow) -> Unit>,
+    selecting: State<RowSelecting?>,
+    modifier: Modifier,
+) {
+    // Selecting: a tap picks the row; it neither opens nor swipes, and has no menu.
+    val isSelecting = check != null
+    val swiped = if (isSelecting) null else swipes?.row(row, threadKey, mailbox, canSnooze)
+    val leading = swiped?.leading.orEmpty()
+    val trailing = swiped?.trailing.orEmpty()
+    var menuOpen by remember { mutableStateOf(false) }
+    val items = if (isSelecting) emptyList() else menu.value?.invoke(row, threadKey).orEmpty()
+    val actions = rowActions(items, leading + trailing)
+    val view = @Composable {
+        Box {
+            ThreadRowView(
+                row = row,
+                onClick = { selecting.value?.toggle(threadKey) ?: onOpen.value(row) },
+                accountId = threadKey.accountId,
+                labels = labels,
+                labelDot = labelDot,
+                pill = pill,
+                time = time,
+                inDrafts = inDrafts,
+                isSelected = isSelected,
+                inset = LocalListInset.current,
+                ownCopies = ownCopies,
+                onLongClick = if (items.isEmpty()) null else ({ menuOpen = true }),
+                actions = actions,
+                check = check,
+                onShiftClick = if (!isSelecting) null else ({ selecting.value?.extend(threadKey) }),
+                stripe = stripe,
+            )
+            if (items.isNotEmpty()) ThreadRowMenu(menuOpen, { menuOpen = false }, items)
+        }
+    }
+    if (swipes == null || swiped == null) {
+        view()
+    } else {
+        SwipeActionsRow(
+            id = ThreadSwipes.key(threadKey),
+            openRow = swipes.openRow,
+            leading = leading,
+            trailing = trailing,
+            fullSwipeLeading = swiped.fullSwipeLeading,
+            fullSwipeTrailing = swiped.fullSwipeTrailing,
+            // The row offers them to TalkBack, with its menu's.
+            announcesActions = false,
+            modifier = modifier,
+            content = view,
+        )
     }
 }
 

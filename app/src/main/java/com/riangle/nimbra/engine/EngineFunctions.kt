@@ -15,6 +15,7 @@ import com.riangle.nimbra.core.SnoozeTime
 import com.riangle.nimbra.core.ThreadAction
 import com.riangle.nimbra.core.TimeOfDay
 import com.riangle.nimbra.core.Unsubscribe
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The engine's free functions the app calls (outside [MailEngine]): what undoes an action,
@@ -126,7 +127,9 @@ interface EngineFunctions {
 
     /** The engine's own. */
     object Live : EngineFunctions {
-        override fun isOpenpgpKeyFile(mime: String) = com.riangle.nimbra.core.isOpenpgpKeyFile(mime)
+        // Asked of every file on screen each time it is drawn, for a handful of types.
+        private val keyFileTypes = ConcurrentHashMap<String, Boolean>()
+        override fun isOpenpgpKeyFile(mime: String) = keyFileTypes.getOrPut(mime) { com.riangle.nimbra.core.isOpenpgpKeyFile(mime) }
         override fun undoAction(action: ThreadAction) = com.riangle.nimbra.core.undoAction(action)
         override fun imagesLoad(preferences: Preferences, address: String, authenticity: Authenticity) =
             com.riangle.nimbra.core.imagesLoad(preferences, address, authenticity)

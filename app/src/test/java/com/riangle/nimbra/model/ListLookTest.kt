@@ -31,7 +31,7 @@ class ListLookTest {
 
     @Test fun theCalmListIsTheDefault() {
         assertFalse(DeviceSettings().accountColors)
-        assertFalse(AppState().accountColors)
+        assertFalse(AppData().accountColors)
     }
 
     @Test fun theSwitchIsKeptOnThisPhone() = runTest {

@@ -17,7 +17,7 @@ internal suspend fun AppModel.loadPreferences(): Preferences? {
 }
 
 /** The preferences as the engine has them (with [also]); lists follow when they group otherwise than shown. */
-internal fun AppModel.keepPreferences(read: Preferences, also: (AppState) -> AppState = { it }) {
+internal fun AppModel.keepPreferences(read: Preferences, also: (AppData) -> AppData = { it }) {
     val before = _state.value.preferences
     _state.update { also(it.copy(preferences = read)) }
     if (before != null && before.conversations != read.conversations) work.launch { rowsChanged() }

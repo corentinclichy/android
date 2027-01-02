@@ -82,189 +82,193 @@ data class Listing(
 /** A thread of an account. */
 data class ThreadKey(val accountId: String, val threadId: String)
 
-/** The app's state, as the iOS app's `AppModel` keeps it. */
-data class AppState(
-    val phase: Phase = Phase.Starting,
+/**
+ * The app's state, as the iOS app's `AppModel` keeps it. The model keeps it as [AppData], a value
+ * that never changes; the screens read it as [LiveAppState], which tells each part of them only of
+ * the fields it reads. A new field goes in all three.
+ */
+interface AppState {
+    val phase: Phase
     /**
      * Every account on this device, those turned off too, in the engine's order: what Settings
      * lists. Everything that shows, checks, sends or counts mail reads [accounts].
      */
-    val allAccounts: List<Account> = emptyList(),
+    val allAccounts: List<Account>
     /** The account the Inbox shows: always one of [spaceAccounts], null in an empty Space. */
-    val accountId: String? = null,
+    val accountId: String?
     /** The Spaces, in the switcher's order; one alone holds every account (AppModelSpaces). */
-    val spaces: List<Space> = emptyList(),
+    val spaces: List<Space>
     /** The id of the Space shown; empty without Spaces. */
-    val activeSpace: String = "",
+    val activeSpace: String
     /** The ids of the accounts listed in the Space shown, in order, as the engine says (`spaceAccounts`). */
-    val spaceAccountIds: List<String> = emptyList(),
+    val spaceAccountIds: List<String>
     /** The account new mail is from in the Space shown (`spaceDefaultAccount`). */
-    val spaceDefaultAccount: String? = null,
+    val spaceDefaultAccount: String?
     /** How many times a Space was landed in (`landInSpace`): the tablet's list follows each. */
-    val spaceLandings: Int = 0,
+    val spaceLandings: Int
     /** The split inbox's category shown; null for the whole Inbox. */
-    val split: InboxSplit? = null,
+    val split: InboxSplit?
     /** How each account's inbox is divided and which of it notifies, once asked (AppModelCategories). */
-    val categories: Map<String, InboxCategories> = emptyMap(),
-    val listings: Map<ListingKey, Listing> = emptyMap(),
+    val categories: Map<String, InboxCategories>
+    val listings: Map<ListingKey, Listing>
     /** Each account's mailboxes in order, as the engine lists them. */
-    val mailboxes: Map<String, List<MailboxEntry>> = emptyMap(),
+    val mailboxes: Map<String, List<MailboxEntry>>
     /** The folders of the shared mailboxes each account opens, once listed by its server (SharedMailboxes). */
-    val sharedFolders: Map<String, List<SharedFolder>> = emptyMap(),
+    val sharedFolders: Map<String, List<SharedFolder>>
     /** Unread threads per account, by label id ("INBOX", "CATEGORY_PERSONAL"). */
-    val unread: Map<String, Map<String, Int>> = emptyMap(),
+    val unread: Map<String, Map<String, Int>>
     /** Total threads per account, by label id ("DRAFT" for Drafts' count). */
-    val totals: Map<String, Map<String, Int>> = emptyMap(),
+    val totals: Map<String, Map<String, Int>>
     /** Snoozed threads and reminders by account, as the engine keeps them. */
-    val snoozes: Map<String, List<SnoozedThread>> = emptyMap(),
+    val snoozes: Map<String, List<SnoozedThread>>
     /** Mailboxes shows every account's mailboxes: All inboxes is the one selected there. */
-    val showsEveryAccount: Boolean = false,
+    val showsEveryAccount: Boolean
     /**
      * The Inbox tab lists every account's inbox (the phone's, set by its layout, as the
      * iPhone's is); otherwise the account picked.
      */
-    val inboxMergesAccounts: Boolean = false,
+    val inboxMergesAccounts: Boolean
     /** The Inbox lists every thread, or only the unread ones (02 · Inbox · Unread). */
-    val inboxFilter: InboxFilter = InboxFilter.All,
+    val inboxFilter: InboxFilter
     /** The app's appearance: the system's, or always light or dark. */
-    val appearance: Appearance = Appearance.System,
+    val appearance: Appearance
     /** Threads open in 03 · Thread: their row and, once read, their messages (iOS: `opened`). */
-    val opened: Map<ThreadKey, OpenedThread> = emptyMap(),
+    val opened: Map<ThreadKey, OpenedThread>
     /** Opened threads whose messages could not be loaded: the thread says so, with Try again. */
-    val unreadable: Set<ThreadKey> = emptySet(),
+    val unreadable: Set<ThreadKey>
     /**
      * Why each unreadable thread could not be read, in the engine's words, when it was not
      * the connection (iOS: `unreadableReasons`).
      */
-    val unreadableReasons: Map<ThreadKey, Words> = emptyMap(),
+    val unreadableReasons: Map<ThreadKey, Words>
     /** The engine's preferences as last read; null until they are. */
-    val preferences: Preferences? = null,
+    val preferences: Preferences?
     /** The preferences reading follows (the original view, images, when a thread is read). */
-    val readingOptions: ReadingOptions = ReadingOptions(),
+    val readingOptions: ReadingOptions
     /** Messages shown in the other view than Preferences say, by message id. */
-    val otherView: Set<String> = emptySet(),
+    val otherView: Set<String>
     /** Messages whose remote images were allowed for the session ("Load images"). */
-    val imagesAllowed: Set<String> = emptySet(),
+    val imagesAllowed: Set<String>
     /**
      * Conversations whose images the reader shows otherwise than Preferences say (Show images,
      * or Hide images), this session (`readerImagesShown`).
      */
-    val readerImagesFlipped: Set<ThreadKey> = emptySet(),
+    val readerImagesFlipped: Set<ThreadKey>
     /** The toast over the tab bar or the thread's action bar (Undo). */
-    val toast: Toast? = null,
+    val toast: Toast?
     /** Threads picked in a list to act on together, while selecting (AppModelSelection). */
-    val selection: ThreadSelection? = null,
+    val selection: ThreadSelection?
     /** The last engine call could not reach a server. Cleared by the next that does. */
-    val isOffline: Boolean = false,
+    val isOffline: Boolean
     /** Whether the device has a network, as Android says (`followNetwork`); true until it says otherwise. */
-    val hasNetwork: Boolean = true,
+    val hasNetwork: Boolean
     /**
      * Still offline after the quick retries (`stayCurrent`), although the device has a
      * network: the servers really cannot be reached.
      */
-    val isOfflineConfirmed: Boolean = false,
+    val isOfflineConfirmed: Boolean
     /**
      * The mailbox listed last (the inbox, or a list in Mailboxes): where an opened thread's
      * neighbours are ([neighbours]).
      */
-    val lastShown: ListingKey? = null,
+    val lastShown: ListingKey?
     /** Accounts whose sign-in is gone. */
-    val signedOut: Set<String> = emptySet(),
+    val signedOut: Set<String>
     /** A sign-in is under way (the provider's page, then the engine finishing it). */
-    val isSigningIn: Boolean = false,
+    val isSigningIn: Boolean
     /** The alert, while it is up (what the person did that failed). Dismissing it clears it. */
-    val alert: MailError? = null,
+    val alert: MailError?
     /** The add-account sheet, while it is up, and where it starts. */
-    val addingAccount: AddAccountStart? = null,
+    val addingAccount: AddAccountStart?
     /** Search's results and People for what is typed (iOS: `searchResults`, `people`). */
-    val search: SearchState = SearchState(),
+    val search: SearchState
     /** Each account's blocked addresses, as last read (12 · Blocked senders). */
-    val blockedSenders: Map<String, List<String>> = emptyMap(),
+    val blockedSenders: Map<String, List<String>>
     /**
      * The mail that waits for an answer in Gatekeeper, newest first, each row with its account
      * ([waiting]; AppModelGatekeeper).
      */
-    val waitingMail: List<ThreadRow> = emptyList(),
+    val waitingMail: List<ThreadRow>
     /** Whether each account's Gatekeeper is on, once Settings asked. */
-    val gatekeeperOn: Map<String, Boolean> = emptyMap(),
+    val gatekeeperOn: Map<String, Boolean>
     /** Messages saved to start others from (AppModelTemplates). */
-    val templates: TemplatesState = TemplatesState(),
+    val templates: TemplatesState
     /** Each account's mail filters, in order, as last read (AppModelFilters). */
-    val filters: Map<String, List<MailFilter>> = emptyMap(),
+    val filters: Map<String, List<MailFilter>>
     /** The filter being made or changed, while its page is up. */
-    val filterForm: FilterForm? = null,
+    val filterForm: FilterForm?
     /** Whether Nimbra may notify, 16 · Ask, and the thread a tapped notification opens. */
-    val notifications: NotificationsState = NotificationsState(),
+    val notifications: NotificationsState
     /** The message being written, while 04 · Compose is up (iOS: `composer`). */
-    val composer: Composer? = null,
+    val composer: Composer?
     /** Accounts being turned off or on right now: a second tap does nothing. */
-    val switchingAccounts: Set<String> = emptySet(),
+    val switchingAccounts: Set<String>
     /** Messages sent from the composer and on their way (held for Undo, then handed over). */
-    val outbox: List<OutboxItem> = emptyList(),
+    val outbox: List<OutboxItem>
     /** Messages waiting for the connection, by account. */
-    val waitingMessages: Map<String, Int> = emptyMap(),
+    val waitingMessages: Map<String, Int>
     /** Changes waiting for the connection, by account. */
-    val queuedChanges: Map<String, Int> = emptyMap(),
+    val queuedChanges: Map<String, Int>
     /** Each account's Send later messages, soonest first. */
-    val scheduledSends: Map<String, List<ScheduledSend>> = emptyMap(),
+    val scheduledSends: Map<String, List<ScheduledSend>>
     /** What Scheduled's rows show of each message's draft, once read (AppModelScheduled). */
-    val scheduledDrafts: Map<ScheduledKey, ScheduledDraft> = emptyMap(),
+    val scheduledDrafts: Map<ScheduledKey, ScheduledDraft>
     /** The scheduled messages being sent right now: nothing else can be done with them. */
-    val sendingScheduled: Set<ScheduledKey> = emptySet(),
+    val sendingScheduled: Set<ScheduledKey>
     /** Send later that was due and cannot be protected as it asks, to say once each (AppModelHeldSends). */
-    val heldSends: List<HeldSend> = emptyList(),
+    val heldSends: List<HeldSend>
     /** The colors picked in Settings › Appearance › Colors, on the side [appearance] picks. */
-    val themeColors: ThemeColors = ThemeColors.Nimbra,
+    val themeColors: ThemeColors
     /** What a swipe on a thread's row does (Settings › Swipe Actions), kept on this phone. */
-    val swipes: Swipes = Swipes.standard,
+    val swipes: Swipes
     /** Settings › Appearance › Inbox type: Starred first puts the starred threads above the rest. */
-    val inboxType: InboxType = InboxType.Standard,
+    val inboxType: InboxType
     /** Settings › Appearance › Inbox Zero: the sun and the moon, or Classic's headline. */
-    val zeroLook: ZeroLook = ZeroLook.SunAndMoon,
+    val zeroLook: ZeroLook
     /** Settings › Appearance › Account colors: rows of a list of several accounts wear their account's colour. */
-    val accountColors: Boolean = false,
+    val accountColors: Boolean
     /** 08 · Settings is up (the account menu or Mailboxes opened it), and where it opened. */
-    val showsSettings: Boolean = false,
-    val settingsOpening: SettingsOpening = SettingsOpening.Home,
+    val showsSettings: Boolean
+    val settingsOpening: SettingsOpening
     /** Settings' own: the sources of senders' pictures, usage counts, Clear under way. */
-    val settings: SettingsState = SettingsState(),
+    val settings: SettingsState
     /** The accounts' pictures, chosen or the provider's. */
-    val accountPictures: AccountPictures = AccountPictures(),
+    val accountPictures: AccountPictures
     /** The phone's contacts as Settings shows them (Privacy & Security). */
-    val contacts: ContactsState = ContactsState(),
+    val contacts: ContactsState
     /** Each account's signatures as Settings last read them (iOS: `signatures`); none until read. */
-    val signatures: Map<String, List<com.riangle.nimbra.core.SignatureInfo>> = emptyMap(),
+    val signatures: Map<String, List<com.riangle.nimbra.core.SignatureInfo>>
     /** What each account signs and encrypts with, once its Security was opened; no secret in it. */
-    val accountKeys: Map<String, AccountKeys> = emptyMap(),
+    val accountKeys: Map<String, AccountKeys>
     /** Accounts whose keys the phone would not hand over, and why. */
-    val keysRefused: Map<String, Words> = emptyMap(),
+    val keysRefused: Map<String, Words>
     /** Other people's OpenPGP keys (Settings › Keys); null until read. */
-    val keyBook: List<KnownOpenPgpKey>? = null,
+    val keyBook: List<KnownOpenPgpKey>?
     /**
      * Accounts whose inbox is coming down for the first time: nothing kept on the device, and
      * never listed here (AppModelFirstSync). The card over the tab bar says so ([firstSync]).
      */
-    val firstSyncing: Set<String> = emptySet(),
+    val firstSyncing: Set<String>
     /** Group mail by sender (AppModelSenderGroups): the engine's grouping, once it is open. */
-    val grouper: SenderGrouper? = null,
+    val grouper: SenderGrouper?
     /** The group on screen. */
-    val openGroup: SenderGroupRef? = null,
+    val openGroup: SenderGroupRef?
     /** The rows the open group last listed: one left stays among them, for the screen and selecting. */
-    val openGroupRows: List<ThreadRow> = emptyList(),
+    val openGroupRows: List<ThreadRow>
     /** What open groups found beyond their lists, and those whose sender has nothing older. */
-    val groupSearches: Map<SenderGroupRef, SenderGroupSearch> = emptyMap(),
-    val wholeGroups: Set<SenderGroupRef> = emptySet(),
+    val groupSearches: Map<SenderGroupRef, SenderGroupSearch>
+    val wholeGroups: Set<SenderGroupRef>
     /** What a group's menu asks, and the Delete forever that waits for Google's full access. */
-    val groupAsk: GroupAsk? = null,
-    val groupNeedsAccess: GroupAsk? = null,
+    val groupAsk: GroupAsk?
+    val groupNeedsAccess: GroupAsk?
     /** The group whose Move to sheet is up. */
-    val groupMove: GroupMove? = null,
-) {
+    val groupMove: GroupMove?
+
     /**
      * The accounts that are on, in order. One turned off (Settings, its page) is nowhere but in
      * Settings: the engine refuses to list, check or send for it.
      */
-    val accounts: List<Account> = if (allAccounts.none { it.off }) allAccounts else allAccounts.filterNot { it.off }
+    val accounts: List<Account>
 
     val account: Account? get() = accounts.firstOrNull { it.id == accountId }
 
@@ -362,7 +366,7 @@ class AppModel(
     internal val heldDraftStore: HeldDraftStore? = null,
 ) : ViewModel() {
     internal val _state = MutableStateFlow(
-        AppState(
+        AppData(
             appearance = device.settings.appearance,
             themeColors = device.settings.themeColors,
             swipes = device.settings.swipes,
@@ -372,7 +376,7 @@ class AppModel(
             settings = SettingsState(usageCounts = device.settings.usageCounts),
         ),
     )
-    val state: StateFlow<AppState> = _state.asStateFlow()
+    val state: StateFlow<AppData> = _state.asStateFlow()
 
     // Settings (AppModelSettings, AppModelAvatars, AppModelAccountPictures, AppModelSystemContacts)
 

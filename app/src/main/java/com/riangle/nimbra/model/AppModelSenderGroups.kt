@@ -40,7 +40,7 @@ internal fun AppState.foundCopies(key: ThreadKey): Map<SenderGroupRef, ThreadRow
  * Back in the groups that found it, as it was. Only the thread: a search may have gone on
  * meanwhile, and one forgotten since stays so.
  */
-internal fun AppState.givingBack(key: ThreadKey, copies: Map<SenderGroupRef, ThreadRow>): AppState =
+internal fun AppData.givingBack(key: ThreadKey, copies: Map<SenderGroupRef, ThreadRow>): AppData =
     copy(groupSearches = groupSearches.mapValues { (ref, search) ->
         val row = copies[ref] ?: return@mapValues search
         val at = search.found.indexOfFirst { it.isThread(key, ref.key) }
@@ -241,7 +241,7 @@ internal fun AppModel.leaveFound(ids: Set<ThreadKey>, picks: (ListingKey) -> Boo
 }
 
 /** Nothing of the groups stays: the rows changed kind, the accounts or what is kept did. */
-internal fun AppState.withoutSenderGroups(): AppState {
+internal fun AppData.withoutSenderGroups(): AppData {
     grouper?.forget()
     return copy(openGroup = null, openGroupRows = emptyList(), groupSearches = emptyMap(), wholeGroups = emptySet(), groupAsk = null, groupNeedsAccess = null, groupMove = null)
 }

@@ -144,6 +144,10 @@ android {
     }
 }
 
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+}
+
 /**
  * The mail engine for this build: the shared libraries (jniLibs/<abi>/libnimbra_ffi.so) and
  * the Kotlin API UniFFI generates over them (com.riangle.nimbra.core), as nimbra-core's

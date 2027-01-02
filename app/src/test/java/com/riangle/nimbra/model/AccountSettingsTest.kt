@@ -452,7 +452,7 @@ class AccountSettingsTest {
 
     @Test fun elevenSharedMailboxesAreTooMany() {
         val full = microsoft.copy(sharedMailboxes = List(MOST_SHARED_MAILBOXES) { "box$it@example.com" })
-        val state = AppState(allAccounts = listOf(full))
+        val state = AppData(allAccounts = listOf(full))
         assertEquals(Words.Resource(R.string.shared_mailbox_too_many, listOf("10")), state.sharedMailboxRefusal("one@example.com", "m1") { true })
     }
 

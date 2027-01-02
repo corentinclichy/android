@@ -31,7 +31,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.riangle.nimbra.R
 import com.riangle.nimbra.app.regular.ComposeSheet
@@ -42,21 +41,24 @@ import com.riangle.nimbra.design.LocalAvatarColors
 import com.riangle.nimbra.design.LocalOwnAddresses
 import com.riangle.nimbra.design.LocalSenderPictures
 import com.riangle.nimbra.design.LocalSubjectOwnLine
+import com.riangle.nimbra.design.LocalToday
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.engineColor
+import com.riangle.nimbra.design.rememberToday
 import com.riangle.nimbra.design.text
 import com.riangle.nimbra.engine.MailError
 import com.riangle.nimbra.features.addaccount.AddAccountSheet
 import com.riangle.nimbra.features.compose.ComposeScreen
-import com.riangle.nimbra.features.notifications.NotificationAskSheet
 import com.riangle.nimbra.features.filters.FilterSheet
+import com.riangle.nimbra.features.notifications.NotificationAskSheet
 import com.riangle.nimbra.features.settings.SettingsSheet
 import com.riangle.nimbra.features.welcome.WelcomeScreen
 import com.riangle.nimbra.model.AddAccountStart
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.HeldSend
+import com.riangle.nimbra.model.LiveAppState
 import com.riangle.nimbra.model.Phase
 import com.riangle.nimbra.model.accountStripes
 import com.riangle.nimbra.model.addAccount
@@ -87,7 +89,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun NimbraApp(model: AppModel) {
-    val state by model.state.collectAsStateWithLifecycle()
+    val state = rememberLiveState(model)
     val window = rememberWindowShape()
     // Settings › Appearance › Account colors: each account's colour for its rows in lists of
     // several accounts; none while it is off.
@@ -102,6 +104,7 @@ fun NimbraApp(model: AppModel) {
     }
 
     CompositionLocalProvider(
+        LocalToday provides rememberToday().value,
         LocalSenderPictures provides model.pictures,
         LocalAvatarColors provides model.avatarColors,
         LocalAccountPhotos provides state.accountPictures.photos,
@@ -156,6 +159,17 @@ fun NimbraApp(model: AppModel) {
     StayCurrent(model, state.phase, state.accountId, state.snoozes)
     KeepPictures(model, state)
     FollowNetwork(model, state)
+}
+
+/** The model's state for the screens, followed while the app is in front ([LiveAppState]). */
+@Composable
+private fun rememberLiveState(model: AppModel): AppState {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val live = remember(model) { LiveAppState(model.state.value) }
+    LaunchedEffect(live, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.state.collect(live::show) }
+    }
+    return live
 }
 
 /**

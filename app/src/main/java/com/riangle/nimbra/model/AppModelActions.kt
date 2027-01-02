@@ -80,7 +80,7 @@ fun AppModel.remove(key: ThreadKey) {
     _state.update { state -> removed(state, key) }
 }
 
-private fun removed(state: AppState, key: ThreadKey): AppState =
+private fun removed(state: AppData, key: ThreadKey): AppData =
     state.copy(
         listings = state.listings.mapValues { (listing, value) ->
             if (value.threads.none { it.isThread(key, listing) }) value

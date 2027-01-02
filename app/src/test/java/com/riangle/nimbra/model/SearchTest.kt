@@ -212,8 +212,8 @@ class SearchTest {
     @Test fun theChipsPickWhereItLooksFromAnyStart() {
         val g1 = FakeEngine.gmail
         val g2 = g1.copy(id = "g2")
-        val one = AppState(allAccounts = listOf(g1, g2), accountId = "g1")
-        fun AppState.with(every: Boolean, account: String?) = copy(search = search.copy(everyAccount = every, account = account))
+        val one = AppData(allAccounts = listOf(g1, g2), accountId = "g1")
+        fun AppData.with(every: Boolean, account: String?) = copy(search = search.copy(everyAccount = every, account = account))
         // From one account's inbox: its chip; another's picked; All accounts.
         assertEquals("g1", one.with(false, null).searchedAccount)
         assertEquals("g2", one.with(false, "g2").searchedAccount)

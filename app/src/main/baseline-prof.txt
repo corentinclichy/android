@@ -1,0 +1,15 @@
+# What Android compiles ahead when Nimbra is installed or updated, so its first gestures are as
+# quick as the next ones. Without it, this code is interpreted until the phone has compiled it.
+# R8 leaves out what the app does not use, so whole packages cost little. The libraries' own
+# profiles are merged with these.
+HSPLcom/riangle/nimbra/**;->**(**)**
+Lcom/riangle/nimbra/**;
+HSPLandroidx/activity/**;->**(**)**
+HSPLandroidx/collection/**;->**(**)**
+HSPLandroidx/compose/**;->**(**)**
+HSPLandroidx/lifecycle/**;->**(**)**
+HSPLandroidx/navigation/**;->**(**)**
+HSPLandroidx/savedstate/**;->**(**)**
+HSPLkotlin/**;->**(**)**
+HSPLkotlinx/**;->**(**)**
+HSPLcom/sun/jna/**;->**(**)**
