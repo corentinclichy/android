@@ -118,7 +118,7 @@ fun CategoryStrip(
     val boxes = listOf<InboxSplit?>(null) + state.inboxSplits
     val shown = boxes.indexOf(state.shownSplit).coerceAtLeast(0)
     val names = boxes.map { stringResource(it?.title ?: R.string.filter_all) }
-    val unread = boxes.map { state.unreadCount(it) }
+    val unread = remember(state) { boxes.map { state.unreadCount(it) } }
     val counts = unread.map { if (it > 99) "99+" else if (it > 0) "$it" else "" }
     // As wide as each is at full size.
     fun wide(text: String) = if (text.isEmpty()) 0f else measurer.measure(text, style, maxLines = 1, softWrap = false).size.width / density.density
