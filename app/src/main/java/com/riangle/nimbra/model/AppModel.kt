@@ -597,12 +597,13 @@ class AppModel(
             restoreSplit(place)
             // How the lists read (conversations, or one row per message) before the first is listed.
             loadPreferences()
-            loadTemplates()
             val signedIn = _state.value.allAccounts.isNotEmpty()
             _state.update { it.copy(phase = if (signedIn) Phase.SignedIn else Phase.Welcome) }
             // Gmail's Send mail as addresses and JMAP identities, for From, while the inbox comes up.
             work.launch { refreshListedAliases() }
             if (signedIn) showInbox()
+            // Wanted once a message is written: the inbox does not wait for them.
+            loadTemplates()
         }
     }
 
