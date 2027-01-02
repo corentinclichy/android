@@ -510,6 +510,12 @@ class AppModel(
      * server's listing agrees (AppModelLeft). Read and written on the main thread.
      */
     internal val left = mutableListOf<LeftListing>()
+    /**
+     * Threads read, unread or starred here, for the listings on their way (AppModelChanged),
+     * and the turns that say which came first. Read and written on the main thread.
+     */
+    internal val changed = mutableListOf<ChangedRow>()
+    internal var listingTurn = 0L
 
     // Paperclips on Gmail rows (AppModelAttachmentFlags); read and written on the main thread.
 

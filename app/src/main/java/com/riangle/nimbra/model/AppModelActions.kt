@@ -42,9 +42,16 @@ internal suspend fun AppModel.act(
     // Undo's inverse puts it back where it was: no longer kept out of there (AppModelLeft).
     if (action in BringsBack) forgetLeft(key)
     if (removes) remove(key) else update(key, change)
-    val outcome = engine(key.accountId, report = true) { it.apply(key.accountId, key.threadId, action) }
+    val changes = noteChanged(listOf(key), action)
+    val outcome = try {
+        engine(key.accountId, report = true) { it.apply(key.accountId, key.threadId, action) }
+    } finally {
+        // Refused is undone below; left before it answered (cancelled), the engine may have it.
+        changes.forEach(::hadChange)
+    }
     when (outcome) {
         null -> {
+            changes.forEach(::forgetChange)
             putBack(before, key)
             if (removes) forgetLeft(key)
             // It waits in Gatekeeper: it still does, as it was.

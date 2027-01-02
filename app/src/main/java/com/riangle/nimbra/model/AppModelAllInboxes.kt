@@ -73,6 +73,7 @@ internal suspend fun AppModel.refreshEvery(mailbox: Mailbox) {
     val answers = gatekeeperGeneration
     try {
         val perAccount = everyPerAccount[mailbox] ?: ALL_INBOXES_PAGE
+        val since = startListing()
         val page = engine(null) {
             if (mailbox == Mailbox.Inbox) it.allInboxes(perAccount) else it.everyMailbox(mailbox, perAccount)
         }
@@ -88,7 +89,7 @@ internal suspend fun AppModel.refreshEvery(mailbox: Mailbox) {
         if (generation != spaceGeneration) return
         val merged = everyUpToDate(page, kept ?: _state.value.listings[key]?.threads.orEmpty(), perAccount.toInt())
         // Every account's whole listing only when none failed.
-        val rows = keepingOutLeft(merged, key, fresh = page.failedAccounts == 0u)
+        val rows = keepingOutLeft(merged, key, fresh = page.failedAccounts == 0u, since)
         _state.update { state ->
             val listing = (state.listings[key] ?: Listing()).copy(
                 threads = rows,
@@ -183,9 +184,10 @@ private suspend fun AppModel.loadCachedEvery(mailbox: Mailbox) {
     // Kept only while the Space it was read for is still shown.
     val generation = spaceGeneration
     // All inboxes is the engine's every inbox; its own call says so.
+    val since = startListing()
     val rows = engine(null) { if (mailbox == Mailbox.Inbox) it.cachedAllInboxes() else it.cachedEveryMailbox(mailbox) } ?: return
     if (generation != spaceGeneration || _state.value.listings[key] != null) return
-    val shown = keepingOutLeft(rows, key, fresh = false)
+    val shown = keepingOutLeft(rows, key, fresh = false, since)
     val accounts = _state.value.spaceAccounts
     val kept = mailbox == Mailbox.Inbox && accounts.isNotEmpty() && accounts.all { device.settings.loadedOnce(it.id) }
     var applied = false

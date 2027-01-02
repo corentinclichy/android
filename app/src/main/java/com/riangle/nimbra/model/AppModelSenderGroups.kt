@@ -163,6 +163,7 @@ suspend fun AppModel.loadOlderMail(ref: SenderGroupRef) {
     try {
         // After the actions under way: the server's pages move as conversations leave.
         bulkTail?.join()
+        val since = startListing()
         val answer = try {
             host.call { it.senderThreads(page.accountId, ref.key.mailbox, ref.sender, unreadOnly, page.next) }
         } catch (error: MailError) {
@@ -187,14 +188,14 @@ suspend fun AppModel.loadOlderMail(ref: SenderGroupRef) {
         }
         if (!isCurrent()) return
         reached(page.accountId)
-        addOlderMail(answer, page.accountId, ref)
+        addOlderMail(answer, page.accountId, ref, since)
     } finally {
         // A late answer too: the search is no longer under way.
         if (_state.value.groupSearches[ref]?.token == token) updateSearch(ref) { it.copy(isLoading = false) }
     }
 }
 
-private fun AppModel.addOlderMail(answer: ThreadPage, accountId: String, ref: SenderGroupRef) {
+private fun AppModel.addOlderMail(answer: ThreadPage, accountId: String, ref: SenderGroupRef, since: Long) {
     val state = _state.value
     val search = state.groupSearches[ref] ?: return
     val at = search.ask.indexOfFirst { it.accountId == accountId }
@@ -202,7 +203,7 @@ private fun AppModel.addOlderMail(answer: ThreadPage, accountId: String, ref: Se
     fun at(row: ThreadRow) = ThreadKey(row.accountId ?: ref.key.accountId, row.id)
     val seen = (state.listings[ref.key]?.threads.orEmpty() + search.found).map(::at).toMutableSet()
     val got = answer.threads.map { it.copy(accountId = accountId) }
-    val added = keepingOutLeft(got, ref.key, fresh = false).filter { seen.add(at(it)) }
+    val added = keepingOutLeft(got, ref.key, fresh = false, since).filter { seen.add(at(it)) }
     val next = answer.nextPage
     val ask = if (next == null) search.ask.filterIndexed { index, _ -> index != at }
     else search.ask.mapIndexed { index, page -> if (index == at) page.copy(next = next) else page }

@@ -37,17 +37,18 @@ internal fun AppModel.forgetLeft(thread: ThreadKey) {
 /**
  * [rows], as [listing] brings them, without those that left it lately. [fresh]: the server's
  * whole listing, just fetched; a thread it no longer has is gone there too, and is no longer
- * kept out.
+ * kept out. [since]: when it was read ([startListing]); what was changed here later stays changed.
  */
-internal fun AppModel.keepingOutLeft(rows: List<ThreadRow>, listing: ListingKey, fresh: Boolean): List<ThreadRow> {
+internal fun AppModel.keepingOutLeft(rows: List<ThreadRow>, listing: ListingKey, fresh: Boolean, since: Long): List<ThreadRow> {
+    val shown = keepingChanged(rows, listing, since)
     val now = upkeep.now()
     left.removeAll { now - it.atMs >= LEFT_KEPT_MS }
     val gone = left.filter { it.listing == listing }.map { it.thread }.toSet()
-    if (gone.isEmpty()) return rows
+    if (gone.isEmpty()) return shown
     fun key(row: ThreadRow) = ThreadKey(row.accountId ?: listing.accountId, row.id)
     if (fresh) {
         val listed = rows.map(::key).toSet()
         left.removeAll { it.listing == listing && it.thread !in listed }
     }
-    return rows.filter { key(it) !in gone }
+    return shown.filter { key(it) !in gone }
 }

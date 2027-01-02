@@ -90,10 +90,11 @@ internal suspend fun AppModel.loadCached(key: ListingKey) {
     // Messages listed one by one are not kept.
     if (_state.value.listsMessages(key.mailbox)) return
     val generation = rowsGeneration
+    val since = startListing()
     val cached = engine(key.accountId) { it.cachedThreads(key.accountId, key.mailbox) } ?: return
     // Only while nothing lists it yet: a second reader, or a refresh, came first.
     if (generation != rowsGeneration || _state.value.listings[key] != null) return
-    val rows = keepingOutLeft(cached, key, fresh = false)
+    val rows = keepingOutLeft(cached, key, fresh = false, since)
     val kept = key.mailbox == Mailbox.Inbox && device.settings.loadedOnce(key.accountId)
     var applied = false
     _state.update { state ->
@@ -124,6 +125,7 @@ internal suspend fun AppModel.refresh(key: ListingKey) {
     try {
         val started = upkeep.now()
         val labelIds = countedLabels(key.accountId)
+        val since = startListing()
         val fetched = engine(key.accountId) { engine ->
             val page = engine.refreshKept(key.accountId, key.mailbox)
             val rows = engine.cachedThreads(key.accountId, key.mailbox)
@@ -141,7 +143,7 @@ internal suspend fun AppModel.refresh(key: ListingKey) {
             // A check got through: the copies in Sent an IMAP account kept can be filed now.
             fileKeptCopies(key.accountId, checked = true)
         }
-        val rows = keepingOutLeft(fetched.rows, key, fresh = true)
+        val rows = keepingOutLeft(fetched.rows, key, fresh = true, since)
         _state.update { state ->
             val listing = state.listings[key] ?: Listing()
             val fresh = listing.copy(
@@ -205,11 +207,12 @@ internal suspend fun AppModel.loadMore(key: ListingKey) {
     val next = listing.nextPage ?: return
     if (!beginLoadingMore(key)) return
     try {
+        val since = startListing()
         val more = engine(key.accountId) { it.loadMore(key.accountId, key.mailbox, next) } ?: return
         if (generation != rowsGeneration) return
         reached(key.accountId)
         val known = _state.value.listings[key]?.threads.orEmpty().map { it.id }.toSet()
-        val added = keepingOutLeft(more.threads.filter { it.id !in known }, key, fresh = false)
+        val added = keepingOutLeft(more.threads.filter { it.id !in known }, key, fresh = false, since)
         updateListing(key) { current ->
             val listed = current.threads.map { it.id }.toSet()
             current.copy(

@@ -92,13 +92,14 @@ internal suspend fun AppModel.refreshMessages(key: ListingKey, again: Boolean = 
     val generation = rowsGeneration
     try {
         val before = _state.value.listings[key]?.threads.orEmpty()
+        val since = startListing()
         val page = messages(key.accountId, key.mailbox, null, messagesAsked(before.size))
         if (generation != rowsGeneration) return
         if (page == null) {
             updateListingIfPresent(key) { it.copy(isUnavailable = it.threads.isEmpty() && !it.isFresh) }
             return
         }
-        val fresh = keepingOutLeft(page.threads, key, fresh = page.nextPage == null)
+        val fresh = keepingOutLeft(page.threads, key, fresh = page.nextPage == null, since)
         updateListingIfPresent(key) { listing ->
             val older = if (again) emptyList() else olderThan(page.threads, listing.threads, whole = page.nextPage == null)
             listing.copy(
@@ -121,9 +122,10 @@ internal suspend fun AppModel.loadMoreMessages(key: ListingKey) {
     if (!beginLoadingMore(key)) return
     val generation = rowsGeneration
     try {
+        val since = startListing()
         val page = messages(key.accountId, key.mailbox, next, MESSAGES_PAGE.toUInt()) ?: return
         if (generation != rowsGeneration) return
-        val rows = keepingOutLeft(page.threads, key, fresh = false)
+        val rows = keepingOutLeft(page.threads, key, fresh = false, since)
         updateListingIfPresent(key) { listing ->
             val listed = listing.threads.map { it.id }.toSet()
             listing.copy(threads = listing.threads + rows.filter { it.id !in listed }, nextPage = page.nextPage)
@@ -157,6 +159,7 @@ internal suspend fun AppModel.refreshEveryMessages(mailbox: Mailbox, again: Bool
     try {
         val accounts = _state.value.accountsWith(mailbox)
         val before = _state.value.listings[key]?.threads.orEmpty().groupingBy { it.accountId }.eachCount()
+        val since = startListing()
         val pages = coroutineScope {
             accounts.map { id -> async { id to messages(id, mailbox, null, messagesAsked(before[id] ?: 0)) } }.awaitAll()
         }.toMap()
@@ -183,7 +186,7 @@ internal suspend fun AppModel.refreshEveryMessages(mailbox: Mailbox, again: Bool
         }
         next.keys.retainAll(accounts.toSet())
         everyMessagesNext[mailbox] = next
-        val shown = keepingOutLeft(fresh, key, fresh = pages.values.all { it != null && it.nextPage == null })
+        val shown = keepingOutLeft(fresh, key, fresh = pages.values.all { it != null && it.nextPage == null }, since)
         updateListingIfPresent(key) { listing ->
             listing.copy(
                 threads = (shown + older).sortedByDescending { it.timestampMs },
@@ -207,6 +210,7 @@ internal suspend fun AppModel.loadMoreEveryMessages(mailbox: Mailbox) {
     val space = spaceGeneration
     val generation = rowsGeneration
     try {
+        val since = startListing()
         val pages = coroutineScope {
             asked.map { (id, page) -> async { id to messages(id, mailbox, page, MESSAGES_PAGE.toUInt()) } }.awaitAll()
         }
@@ -220,7 +224,7 @@ internal suspend fun AppModel.loadMoreEveryMessages(mailbox: Mailbox) {
             page.nextPage.let { if (it == null) next.remove(id) else next[id] = it }
         }
         everyMessagesNext[mailbox] = next
-        val rows = keepingOutLeft(added, key, fresh = false)
+        val rows = keepingOutLeft(added, key, fresh = false, since)
         updateListingIfPresent(key) { listing ->
             val listed = listing.threads.map { it.accountId to it.id }.toSet()
             listing.copy(

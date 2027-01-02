@@ -61,6 +61,7 @@ private suspend fun AppModel.undoWhileRunning(job: Long) {
 
 private suspend fun AppModel.enqueue(action: BulkAction, items: List<BulkItem>, undoing: BulkAction?): BulkResult {
     val job = bulkIds.incrementAndGet()
+    val changes = (action as? BulkAction.Apply)?.let { noteChanged(items.map { item -> item.key }, it.action) }.orEmpty().associateBy { it.thread }
     val running = Toast(Toast.What.BulkRunning(action, items.size, undoing != null), durationMs = null, progress = 0f)
     val canUndo = undoing == null && action.inverse(functions) != null
     show(running, undo = if (canUndo) ({ undoWhileRunning(job) }) else null, cancel = { cancelBulk(job) })
@@ -69,7 +70,7 @@ private suspend fun AppModel.enqueue(action: BulkAction, items: List<BulkItem>, 
     val run = work.async(start = CoroutineStart.LAZY) {
         // After the job before it: an Undo waits for what it undoes.
         previous?.join()
-        perform(job, action, items, undoing, running.id)
+        perform(job, action, items, undoing, running.id, changes)
     }
     bulkRuns[job] = run
     bulkTail = run
@@ -96,7 +97,7 @@ private suspend fun AppModel.enqueue(action: BulkAction, items: List<BulkItem>, 
     return result
 }
 
-private suspend fun AppModel.perform(job: Long, action: BulkAction, items: List<BulkItem>, undoing: BulkAction?, toast: Long): BulkResult {
+private suspend fun AppModel.perform(job: Long, action: BulkAction, items: List<BulkItem>, undoing: BulkAction?, toast: Long, changes: Map<ThreadKey, ChangedRow>): BulkResult {
     val went = mutableListOf<BulkItem>()
     val failed = mutableListOf<Pair<BulkItem, Words>>()
     val stopped = mutableListOf<BulkItem>()
@@ -123,12 +124,14 @@ private suspend fun AppModel.perform(job: Long, action: BulkAction, items: List<
                 is BulkOutcome.Failed -> failed += item to outcome.reason
             }
         }
+        for (item in batch) changes[item.key]?.let(::hadChange)
         if (madeThere) reached(account)
         sent += batch.size
         val progress = sent.toFloat() / items.size
         _state.update { state -> state.copy(toast = state.toast?.let { if (it.id == toast) it.copy(progress = progress) else it }) }
     }
     val back = failed.map { it.first } + stopped
+    for (item in back) changes[item.key]?.let(::forgetChange)
     if (back.isNotEmpty()) {
         // An Undo's thread that stays as it was goes out again.
         if (undoing != null) reflect(undoing, back) else putBack(back)
@@ -332,13 +335,7 @@ internal fun AppModel.reflect(action: BulkAction, items: List<BulkItem>) {
         return
     }
     when (action) {
-        is BulkAction.Apply -> when (action.action) {
-            ThreadAction.MARK_READ -> updateMany(ids) { _, row -> row.copy(unread = false) }
-            ThreadAction.MARK_UNREAD -> updateMany(ids) { _, row -> row.copy(unread = true) }
-            ThreadAction.STAR -> updateMany(ids) { _, row -> row.copy(starred = true) }
-            ThreadAction.UNSTAR -> updateMany(ids) { _, row -> row.copy(starred = false) }
-            else -> Unit
-        }
+        is BulkAction.Apply -> action.action.rowChange?.let { change -> updateMany(ids) { _, row -> change(row) } }
         is BulkAction.Restore -> takeOut(ids) { _state.value.actsAs(it) == action.from }
         is BulkAction.Snooze, BulkAction.Unsnooze -> Unit
         is BulkAction.Label -> updateMany(ids) { _, row -> row.withLabel(action.label.id) }

@@ -122,6 +122,7 @@ internal suspend fun AppModel.relistInboxes(accountId: String?) {
         }
         val space = spaceGeneration
         val look = rowsGeneration
+        val since = startListing()
         val rows = engine(key.accountId.ifEmpty { null }) {
             when {
                 !key.isEveryAccount -> it.cachedThreads(key.accountId, key.mailbox)
@@ -130,7 +131,7 @@ internal suspend fun AppModel.relistInboxes(accountId: String?) {
             }
         } ?: continue
         if (space != spaceGeneration || look != rowsGeneration) return
-        val shown = keepingOutLeft(rows, key, fresh = false)
+        val shown = keepingOutLeft(rows, key, fresh = false, since)
         updateListingIfPresent(key) { it.copy(threads = shown) }
         askAttachmentFlags(key)
     }
