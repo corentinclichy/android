@@ -104,7 +104,7 @@ object MailDate {
 
     /** Whether the message came today. */
     fun isToday(timestampMs: Long, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): Boolean =
-        Instant.ofEpochMilli(timestampMs).atZone(zone).toLocalDate() == LocalDate.ofInstant(now, zone)
+        Instant.ofEpochMilli(timestampMs).atZone(zone).toLocalDate() == now.atZone(zone).toLocalDate()
 
     // Every row says its date as it comes into sight, and working out a format takes far longer than using it.
     private val formats = ConcurrentHashMap<Pair<String, Locale>, DateTimeFormatter>()
