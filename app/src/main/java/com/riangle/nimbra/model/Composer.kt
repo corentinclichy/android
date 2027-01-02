@@ -420,6 +420,8 @@ class Composer(kind: Kind, from: String, internal val functions: EngineFunctions
             composer.subject = mailto.subject
             composer.written = if (mailto.body.isEmpty()) "" else functions.textToHtml(mailto.body)
             composer.text = mailto.body
+            // What it came with is in no draft yet: closed or left untouched, it is still to be saved.
+            if (composer.hasContent) composer.changed()
             return composer
         }
 

@@ -8,9 +8,11 @@ import com.riangle.nimbra.model.FakeEngine.Companion.gmail
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -239,6 +241,32 @@ class KeptOpenMessagesTest {
         assertNull(model.state.value.toast)
         // Closed by Android again, it is still there.
         assertEquals(1, kept().size)
+    }
+
+    @Test fun aLinksMessageLeftUntouchedIsSavedAndKept() = runTest {
+        val (model, engine) = app(isOffline = false)
+        assertTrue(model.openMailto("mailto:ana@example.com?subject=Lunch&body=Friday%3F"))
+        val composer = model.state.value.composer!!
+        assertTrue(composer.isUnsaved)
+        model.close(composer)
+        advanceUntilIdle()
+        assertFalse(composer.isUnsaved)
+        assertTrue(composer.draftId != null)
+        // A link with nothing in it leaves nothing to save.
+        model.openMailto("mailto:")
+        assertFalse(model.state.value.composer!!.isUnsaved)
+    }
+
+    @Test fun oneOfAnotherSpaceWaitsForIt() = runTest {
+        closedByAndroid()
+        val (model, _) = app(isOffline = true)
+        model._state.update { it.copy(spaces = SpacesEngine.three(work = listOf("g1"), personal = emptyList()).spaces(), activeSpace = "personal", spaceAccountIds = emptyList()) }
+        model.offerKept()
+        assertNull(model.state.value.toast)
+        assertEquals(1, model.keptOpen.size)
+        model._state.update { it.copy(activeSpace = "work", spaceAccountIds = listOf("g1")) }
+        model.offerKept()
+        assertEquals(Toast.What.MessageKept, model.state.value.toast!!.what)
     }
 
     @Test fun leftAloneItIsSavedToDraftsLikeAnyOther() = runTest {

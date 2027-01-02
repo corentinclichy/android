@@ -67,6 +67,13 @@ class LinksTest {
         assertFalse(model.state.value.showsSettings)
     }
 
+    @Test fun aLongTextGivenBesideALinkIsWhole() {
+        val text = "plain words ".repeat(5_000)
+        assertEquals(text, FakeFunctions().parseMailto(mailtoWith("mailto:", text = text))!!.body)
+        // Never past what the engine reads.
+        assertTrue(mailtoWith("mailto:", text = "\u65e5".repeat(60_000)).length < 256 * 1024)
+    }
+
     @Test fun whatAnAppGivesBesideAMailtoLinkIsInTheMessage() {
         val functions = FakeFunctions()
         val bare = functions.parseMailto(

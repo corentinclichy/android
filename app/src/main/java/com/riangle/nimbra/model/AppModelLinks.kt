@@ -48,14 +48,17 @@ fun mailtoWith(
             addresses.filter { it.isNotBlank() }.forEach { add("$name=${encoded(it)}") }
         }
         if (!subject.isNullOrBlank() && "subject" !in named) add("subject=${encoded(subject)}")
-        if (!text.isNullOrBlank() && "body" !in named) add("body=${encoded(text.take(MAX_TEXT))}")
+        if (!text.isNullOrBlank() && "body" !in named) add("body=${encoded(text).takeIf { it.length <= MAX_ENCODED } ?: encoded(text.take(MAX_TEXT))}")
     }
     if (more.isEmpty()) return link
     val joint = if ('?' !in base) "?" else if (query.isEmpty() || query.endsWith('&')) "" else "&"
     return base + joint + more.joinToString("&")
 }
 
-/** Keeps the link, each character up to nine once encoded, under the longest the engine reads (256 KB). */
+/** The longest the engine reads is 256 KB: room is left for the rest of the link. */
+private const val MAX_ENCODED = 220_000
+
+/** What is kept of a longer text: each character is up to nine once encoded. */
 private const val MAX_TEXT = 24_000
 
 /**

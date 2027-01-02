@@ -194,13 +194,15 @@ private fun AppModel.isOpen(composer: Composer) = _state.value.composer?.id == c
 
 /**
  * Offers to open the message an earlier run was still writing, once, unless something else is
- * being written or Settings hides it: it is saved to Drafts like any other held.
+ * being written or Settings hides it: it is saved to Drafts like any other held. One of another
+ * Space waits for it to be shown.
  */
 internal fun AppModel.offerKept() {
     keptOpen.removeAll { !isHeld(it) }
     val state = _state.value
     if (inBackground || state.phase != Phase.SignedIn || state.composer != null || state.showsSettings) return
-    val kept = keptOpen.removeFirstOrNull() ?: return
+    val kept = keptOpen.firstOrNull { draft -> state.spaceAccounts.any { it.id == draft.from } } ?: return
+    keptOpen -= kept
     kept.isOffered = true
     show(Toast(Toast.What.MessageKept, durationMs = Toast.TELLING_MS), open = { openKept(kept) })
 }
@@ -209,6 +211,8 @@ private suspend fun AppModel.openKept(kept: Composer) {
     // It came back by itself meanwhile, and may be deleted since; or its account is gone.
     if (!kept.isOffered || _state.value.accounts.none { it.id == kept.from }) return
     kept.isOffered = false
+    // Another Space shown since: its own comes back first, so it is not written among another's.
+    showSpaceOf(kept.from)
     val draft = kept.draftId
     // Saved meanwhile, a scheduled one may go by itself, or be gone already.
     if (!isHeld(kept) && kept.scheduledAt != null && draft != null) return openScheduledDraft(kept.from, draft)
